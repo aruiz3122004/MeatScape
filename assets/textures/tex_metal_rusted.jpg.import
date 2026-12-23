@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxjesjphlbmgp"
 path.s3tc="res://.godot/imported/tex_metal_rusted.jpg-a94dedb98540daa24608b7b99f398b5d.s3tc.ctex"
+path.etc2="res://.godot/imported/tex_metal_rusted.jpg-a94dedb98540daa24608b7b99f398b5d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/tex_metal_rusted.jpg"
-dest_files=["res://.godot/imported/tex_metal_rusted.jpg-a94dedb98540daa24608b7b99f398b5d.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_metal_rusted.jpg-a94dedb98540daa24608b7b99f398b5d.s3tc.ctex", "res://.godot/imported/tex_metal_rusted.jpg-a94dedb98540daa24608b7b99f398b5d.etc2.ctex"]
 
 [params]
 

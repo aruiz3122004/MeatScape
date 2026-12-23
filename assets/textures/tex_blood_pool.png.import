@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bd3nplk4qlqq1"
 path.s3tc="res://.godot/imported/tex_blood_pool.png-9c49a4a22fed43a9fe495f5c25d841ac.s3tc.ctex"
+path.etc2="res://.godot/imported/tex_blood_pool.png-9c49a4a22fed43a9fe495f5c25d841ac.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/tex_blood_pool.png"
-dest_files=["res://.godot/imported/tex_blood_pool.png-9c49a4a22fed43a9fe495f5c25d841ac.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_blood_pool.png-9c49a4a22fed43a9fe495f5c25d841ac.s3tc.ctex", "res://.godot/imported/tex_blood_pool.png-9c49a4a22fed43a9fe495f5c25d841ac.etc2.ctex"]
 
 [params]
 
