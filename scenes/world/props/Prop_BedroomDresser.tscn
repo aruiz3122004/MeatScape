@@ -1,0 +1,58 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="1_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_brass.tres" id="2_brass"]
+[ext_resource type="Material" path="res://assets/materials/mat_porcelain_dirty.tres" id="3_shade"]
+[ext_resource type="Material" path="res://assets/materials/mat_bulb_glow.tres" id="4_glow"]
+
+[node name="Prop_BedroomDresser" type="Node3D"]
+
+[node name="CSG" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+size = Vector3(1.18, 0.96, 0.56)
+material = ExtResource("1_wood")
+
+[node name="TopTrim" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+size = Vector3(1.26, 0.06, 0.62)
+material = ExtResource("1_wood")
+
+[node name="Pull1" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, -0.3)
+size = Vector3(0.22, 0.04, 0.04)
+material = ExtResource("2_brass")
+
+[node name="Pull2" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, -0.3)
+size = Vector3(0.22, 0.04, 0.04)
+material = ExtResource("2_brass")
+
+[node name="Pull3" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, -0.3)
+size = Vector3(0.22, 0.04, 0.04)
+material = ExtResource("2_brass")
+
+[node name="LampBase" type="CSGCylinder3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 1.15, 0)
+radius = 0.09
+height = 0.28
+sides = 10
+material = ExtResource("2_brass")
+
+[node name="LampShade" type="CSGCylinder3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 1.38, 0)
+radius = 0.19
+height = 0.22
+sides = 12
+cone = true
+material = ExtResource("3_shade")
+
+[node name="LampBulb" type="CSGSphere3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 1.32, 0)
+radius = 0.045
+radial_segments = 8
+rings = 6
+material = ExtResource("4_glow")

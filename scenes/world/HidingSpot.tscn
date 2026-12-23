@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/HidingSpot.gd" id="1_hiding_script"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hiding"]
+size = Vector3(1.15, 2.0, 0.95)
+
+[node name="HidingSpot" type="Area3D"]
+collision_mask = 0
+script = ExtResource("1_hiding_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_hiding")

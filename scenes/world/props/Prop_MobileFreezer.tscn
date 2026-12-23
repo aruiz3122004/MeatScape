@@ -1,0 +1,155 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/MobileFreezer.gd" id="1_freezer"]
+[ext_resource type="Material" path="res://assets/materials/mat_porcelain_dirty.tres" id="2_body"]
+[ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="3_metal"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_Corpse.tscn" id="4_corpse"]
+[ext_resource type="Material" path="res://assets/materials/mat_corpse_frozen.tres" id="5_frozen"]
+[ext_resource type="Texture2D" path="res://assets/textures/face_victim4.png" id="6_face"]
+[ext_resource type="Material" path="res://assets/materials/mat_blood_decal.tres" id="7_blood"]
+[ext_resource type="Material" path="res://assets/materials/mat_corpse_shirt_dark.tres" id="8_shirt"]
+[ext_resource type="Material" path="res://assets/materials/mat_corpse_denim.tres" id="9_denim"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tub"]
+albedo_color = Color(0.78, 0.8, 0.8, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(0.08, 0.08, 0.085, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_freezer"]
+size = Vector3(1.92, 0.98, 1.02)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rubber"]
+albedo_color = Color(0.06, 0.06, 0.065, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ice"]
+albedo_color = Color(0.82, 0.86, 0.9, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.1, 0.12, 0.14, 1)
+emission_energy_multiplier = 0.15
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blood"]
+albedo_color = Color(0.32, 0.015, 0.015, 1)
+roughness = 0.18
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wheel"]
+material = SubResource("StandardMaterial3D_rubber")
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.05
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_bracket"]
+size = Vector3(0.12, 0.04, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_handlebar"]
+size = Vector3(0.05, 0.05, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ice"]
+material = SubResource("StandardMaterial3D_ice")
+size = Vector3(1.66, 0.06, 0.76)
+
+[sub_resource type="QuadMesh" id="QuadMesh_blood"]
+material = ExtResource("7_blood")
+size = Vector2(0.95, 0.8)
+orientation = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_lid"]
+size = Vector3(1.92, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gasket"]
+material = SubResource("StandardMaterial3D_rubber")
+size = Vector3(1.86, 0.02, 0.94)
+
+[sub_resource type="BoxMesh" id="BoxMesh_latch"]
+size = Vector3(0.36, 0.05, 0.06)
+
+[node name="Prop_MobileFreezer" type="StaticBody3D"]
+script = ExtResource("1_freezer")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+shape = SubResource("BoxShape3D_freezer")
+
+[node name="ChestCSG" type="CSGCombiner3D" parent="."]
+
+[node name="OuterChest" type="CSGBox3D" parent="ChestCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+size = Vector3(1.88, 0.8, 0.98)
+material = ExtResource("2_body")
+
+[node name="InnerTub" type="CSGBox3D" parent="ChestCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+operation = 2
+size = Vector3(1.7, 0.7, 0.8)
+material = SubResource("StandardMaterial3D_tub")
+
+[node name="WheelFL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.78, 0.08, 0.36)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="WheelFR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.78, 0.08, 0.36)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="WheelBL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.78, 0.08, -0.36)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="WheelBR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.78, 0.08, -0.36)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="HandleBracketL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 0.84, -0.34)
+material_override = ExtResource("3_metal")
+mesh = SubResource("BoxMesh_bracket")
+
+[node name="HandleBracketR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 0.84, 0.34)
+material_override = ExtResource("3_metal")
+mesh = SubResource("BoxMesh_bracket")
+
+[node name="PushHandle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.03, 0.84, 0)
+material_override = ExtResource("3_metal")
+mesh = SubResource("BoxMesh_handlebar")
+
+[node name="IceBed" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+mesh = SubResource("BoxMesh_ice")
+
+[node name="BloodPatch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.597, 0.02)
+mesh = SubResource("QuadMesh_blood")
+cast_shadow = 0
+
+[node name="Corpse4" parent="." instance=ExtResource("4_corpse")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.59, 0)
+shirt_material = ExtResource("8_shirt")
+pants_material = ExtResource("9_denim")
+skin_material = ExtResource("5_frozen")
+wrapped = true
+body_scale = 0.80
+face_texture = ExtResource("6_face")
+sway_enabled = false
+pose = "lying"
+
+[node name="LidPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, -0.47)
+
+[node name="LidPanel" type="MeshInstance3D" parent="LidPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.47)
+material_override = ExtResource("2_body")
+mesh = SubResource("BoxMesh_lid")
+
+[node name="LidGasket" type="MeshInstance3D" parent="LidPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.47)
+mesh = SubResource("BoxMesh_gasket")
+
+[node name="LidHandle" type="MeshInstance3D" parent="LidPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.98)
+material_override = ExtResource("3_metal")
+mesh = SubResource("BoxMesh_latch")

@@ -1,0 +1,150 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="1_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_porcelain_dirty.tres" id="2_porcelain"]
+[ext_resource type="Material" path="res://assets/materials/mat_meat_cold.tres" id="3_wine"]
+
+[node name="Prop_DiningSet" type="Node3D"]
+
+[node name="Table" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Top" type="CSGBox3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+size = Vector3(2.6, 0.08, 1.2)
+material = ExtResource("1_wood")
+
+[node name="Apron" type="CSGBox3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+size = Vector3(2.3, 0.1, 0.96)
+material = ExtResource("1_wood")
+
+[node name="Leg1" type="CSGBox3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.12, 0.37, -0.45)
+size = Vector3(0.1, 0.74, 0.1)
+material = ExtResource("1_wood")
+
+[node name="Leg2" type="CSGBox3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, 0.37, -0.45)
+size = Vector3(0.1, 0.74, 0.1)
+material = ExtResource("1_wood")
+
+[node name="Leg3" type="CSGBox3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.12, 0.37, 0.45)
+size = Vector3(0.1, 0.74, 0.1)
+material = ExtResource("1_wood")
+
+[node name="Leg4" type="CSGBox3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, 0.37, 0.45)
+size = Vector3(0.1, 0.74, 0.1)
+material = ExtResource("1_wood")
+
+[node name="Plate1" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.835, 0.25)
+radius = 0.14
+height = 0.025
+sides = 14
+material = ExtResource("2_porcelain")
+
+[node name="Plate2" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.835, -0.25)
+radius = 0.14
+height = 0.025
+sides = 14
+material = ExtResource("2_porcelain")
+
+[node name="WineBottle" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 0)
+radius = 0.045
+height = 0.28
+sides = 10
+material = ExtResource("3_wine")
+
+[node name="BottleNeck" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+radius = 0.018
+height = 0.09
+sides = 10
+material = ExtResource("3_wine")
+
+[node name="WineGlass1" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.9, 0.18)
+radius = 0.032
+height = 0.14
+sides = 10
+material = ExtResource("2_porcelain")
+
+[node name="WineGlass2" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.9, -0.18)
+radius = 0.032
+height = 0.14
+sides = 10
+material = ExtResource("2_porcelain")
+
+[node name="Chair1" type="CSGCombiner3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0, 0.82)
+use_collision = true
+
+[node name="Seat" type="CSGBox3D" parent="Chair1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+size = Vector3(0.46, 0.05, 0.46)
+material = ExtResource("1_wood")
+
+[node name="Back" type="CSGBox3D" parent="Chair1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.2)
+size = Vector3(0.46, 0.52, 0.05)
+material = ExtResource("1_wood")
+
+[node name="Legs" type="CSGBox3D" parent="Chair1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.22, -0.18)
+size = Vector3(0.05, 0.44, 0.05)
+material = ExtResource("1_wood")
+
+[node name="Legs2" type="CSGBox3D" parent="Chair1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.22, -0.18)
+size = Vector3(0.05, 0.44, 0.05)
+material = ExtResource("1_wood")
+
+[node name="Legs3" type="CSGBox3D" parent="Chair1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.22, 0.18)
+size = Vector3(0.05, 0.44, 0.05)
+material = ExtResource("1_wood")
+
+[node name="Legs4" type="CSGBox3D" parent="Chair1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.22, 0.18)
+size = Vector3(0.05, 0.44, 0.05)
+material = ExtResource("1_wood")
+
+[node name="Chair2" type="CSGCombiner3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.65, 0, -0.82)
+use_collision = true
+
+[node name="Seat" type="CSGBox3D" parent="Chair2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+size = Vector3(0.46, 0.05, 0.46)
+material = ExtResource("1_wood")
+
+[node name="Back" type="CSGBox3D" parent="Chair2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.2)
+size = Vector3(0.46, 0.52, 0.05)
+material = ExtResource("1_wood")
+
+[node name="Legs" type="CSGBox3D" parent="Chair2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.22, -0.18)
+size = Vector3(0.05, 0.44, 0.05)
+material = ExtResource("1_wood")
+
+[node name="Legs2" type="CSGBox3D" parent="Chair2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.22, -0.18)
+size = Vector3(0.05, 0.44, 0.05)
+material = ExtResource("1_wood")
+
+[node name="Legs3" type="CSGBox3D" parent="Chair2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.22, 0.18)
+size = Vector3(0.05, 0.44, 0.05)
+material = ExtResource("1_wood")
+
+[node name="Legs4" type="CSGBox3D" parent="Chair2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.22, 0.18)
+size = Vector3(0.05, 0.44, 0.05)
+material = ExtResource("1_wood")

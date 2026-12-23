@@ -1,0 +1,38 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/SecurityCamera.gd" id="1_cam_script"]
+[ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="2_metal"]
+[ext_resource type="Material" path="res://assets/materials/mat_led_red.tres" id="3_led"]
+
+[node name="SecurityCamera" type="Node3D"]
+script = ExtResource("1_cam_script")
+
+[node name="Bracket" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.08)
+size = Vector3(0.14, 0.16, 0.16)
+material = ExtResource("2_metal")
+
+[node name="Pivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.951057, 0.309017, 0, -0.309017, 0.951057, 0, 0, 0)
+
+[node name="Body" type="CSGBox3D" parent="Pivot"]
+size = Vector3(0.22, 0.18, 0.36)
+material = ExtResource("2_metal")
+
+[node name="Lens" type="CSGBox3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.2)
+size = Vector3(0.12, 0.12, 0.08)
+material = ExtResource("2_metal")
+
+[node name="RecLED" type="CSGSphere3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.06, -0.22)
+radius = 0.032
+radial_segments = 8
+rings = 6
+material = ExtResource("3_led")
+
+[node name="Camera3D" type="Camera3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.26)
+fov = 68.0
+near = 0.08
+far = 150.0

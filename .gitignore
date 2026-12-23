@@ -1,0 +1,15 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Exported builds (distributed via GitHub Releases)
+/builds/
+*.exe
+*.pck
+*.zip
+*.tpz
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+*.tmp

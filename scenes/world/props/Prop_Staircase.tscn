@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/StaircaseBuilder.gd" id="1_builder"]
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="2_wood"]
+
+[node name="Prop_Staircase" type="Node3D"]
+script = ExtResource("1_builder")
+
+[node name="EditorPreview" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.887, -0.461, 0, 0.461, 0.887, 0, 1.7, 0)
+size = Vector3(2.3, 0.25, 7.2)
+material = ExtResource("2_wood")

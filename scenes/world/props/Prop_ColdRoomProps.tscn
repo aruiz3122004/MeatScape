@@ -1,0 +1,241 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/ColdRoomController.gd" id="1_ctrl"]
+[ext_resource type="Script" path="res://scripts/world/Interactable.gd" id="2_interact"]
+[ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="3_metal"]
+[ext_resource type="Material" path="res://assets/materials/mat_porcelain_dirty.tres" id="4_paper"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_Corpse.tscn" id="5_corpse"]
+[ext_resource type="Material" path="res://assets/materials/mat_corpse_shirt.tres" id="6_shirt"]
+[ext_resource type="Material" path="res://assets/materials/mat_corpse_shirt_dark.tres" id="7_shirt_dark"]
+[ext_resource type="Material" path="res://assets/materials/mat_corpse_denim.tres" id="8_denim"]
+[ext_resource type="Material" path="res://assets/materials/mat_corpse_denim_light.tres" id="9_denim_light"]
+[ext_resource type="Material" path="res://assets/materials/mat_blood_decal.tres" id="10_blood"]
+[ext_resource type="Material" path="res://assets/materials/mat_blood_smear.tres" id="11_smear"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_note"]
+size = Vector3(0.75, 0.5, 0.75)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wet_blood"]
+albedo_color = Color(0.3, 0.01, 0.01, 1)
+metallic = 0.1
+roughness = 0.1
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_drop"]
+material = SubResource("StandardMaterial3D_wet_blood")
+radius = 0.008
+height = 0.032
+radial_segments = 6
+rings = 2
+
+[sub_resource type="QuadMesh" id="QuadMesh_pool_a"]
+material = ExtResource("10_blood")
+size = Vector2(1.9, 1.6)
+orientation = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_pool_b"]
+material = ExtResource("10_blood")
+size = Vector2(1.7, 1.75)
+orientation = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_pool_table"]
+material = ExtResource("10_blood")
+size = Vector2(1.4, 1.1)
+orientation = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_smear_a"]
+material = ExtResource("11_smear")
+size = Vector2(1.9, 0.6)
+orientation = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_smear_b"]
+material = ExtResource("11_smear")
+size = Vector2(1.5, 0.5)
+orientation = 1
+
+[node name="Prop_ColdRoomProps" type="Node3D"]
+script = ExtResource("1_ctrl")
+
+[node name="MeatRail" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0)
+size = Vector3(5.6, 0.12, 0.12)
+material = ExtResource("3_metal")
+
+[node name="BracketL" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 3.12, 0)
+size = Vector3(0.1, 0.52, 0.1)
+material = ExtResource("3_metal")
+
+[node name="BracketR" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 3.12, 0)
+size = Vector3(0.1, 0.52, 0.1)
+material = ExtResource("3_metal")
+
+[node name="FloorDrain" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.064, 0.35)
+radius = 0.24
+height = 0.015
+sides = 14
+material = ExtResource("3_metal")
+
+[node name="Corpse1" parent="." instance=ExtResource("5_corpse")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 2.75, 0)
+shirt_material = ExtResource("6_shirt")
+pants_material = ExtResource("8_denim")
+wrapped = false
+body_scale = 1
+head_turn_deg = 15
+sway_phase = 0
+
+[node name="BloodDrip1" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0.42, 0)
+amount = 6
+lifetime = 0.9
+mesh = SubResource("CapsuleMesh_drop")
+direction = Vector3(0, -1, 0)
+spread = 6.0
+gravity = Vector3(0, -6.5, 0)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.2
+
+[node name="Puddle1" type="Node3D" parent="."]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -1.65, 0.068, 0)
+
+[node name="Quad" type="MeshInstance3D" parent="Puddle1"]
+mesh = SubResource("QuadMesh_pool_a")
+cast_shadow = 0
+
+[node name="Corpse2" parent="." instance=ExtResource("5_corpse")]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 0, 2.75, 0)
+gender = "female"
+shirt_material = ExtResource("7_shirt_dark")
+pants_material = ExtResource("9_denim_light")
+wrapped = false
+body_scale = 0.93
+head_turn_deg = -20
+sway_phase = 2.1
+
+[node name="BloodDrip2" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+amount = 6
+lifetime = 0.9
+mesh = SubResource("CapsuleMesh_drop")
+direction = Vector3(0, -1, 0)
+spread = 6.0
+gravity = Vector3(0, -6.5, 0)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.2
+
+[node name="Puddle2" type="Node3D" parent="."]
+transform = Transform3D(-0.42262, 0, 0.90631, 0, 1, 0, -0.90631, 0, -0.42262, 0, 0.068, 0)
+
+[node name="Quad" type="MeshInstance3D" parent="Puddle2"]
+mesh = SubResource("QuadMesh_pool_b")
+cast_shadow = 0
+
+[node name="Corpse3" parent="." instance=ExtResource("5_corpse")]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, 1.65, 2.75, 0)
+shirt_material = ExtResource("7_shirt_dark")
+pants_material = ExtResource("8_denim")
+wrapped = false
+body_scale = 1.04
+head_turn_deg = 35
+sway_phase = 4.2
+
+[node name="BloodDrip3" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0.42, 0)
+amount = 6
+lifetime = 0.9
+mesh = SubResource("CapsuleMesh_drop")
+direction = Vector3(0, -1, 0)
+spread = 6.0
+gravity = Vector3(0, -6.5, 0)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.2
+
+[node name="Puddle3" type="Node3D" parent="."]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 1.65, 0.068, 0)
+
+[node name="Quad" type="MeshInstance3D" parent="Puddle3"]
+mesh = SubResource("QuadMesh_pool_a")
+cast_shadow = 0
+
+[node name="SmearToDrain" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -0.7, 0.067, 0.5)
+mesh = SubResource("QuadMesh_smear_a")
+cast_shadow = 0
+
+[node name="SmearUnderTable" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 0.55, 0.067, 1.3)
+mesh = SubResource("QuadMesh_smear_b")
+cast_shadow = 0
+
+[node name="PrepTable" type="CSGCombiner3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.9)
+use_collision = true
+
+[node name="Top" type="CSGBox3D" parent="PrepTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+size = Vector3(2.4, 0.08, 0.98)
+material = ExtResource("3_metal")
+
+[node name="Shelf" type="CSGBox3D" parent="PrepTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+size = Vector3(2.2, 0.05, 0.84)
+material = ExtResource("3_metal")
+
+[node name="Leg1" type="CSGCylinder3D" parent="PrepTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.06, 0.43, -0.38)
+radius = 0.035
+height = 0.86
+sides = 8
+material = ExtResource("3_metal")
+
+[node name="Leg2" type="CSGCylinder3D" parent="PrepTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.06, 0.43, -0.38)
+radius = 0.035
+height = 0.86
+sides = 8
+material = ExtResource("3_metal")
+
+[node name="Leg3" type="CSGCylinder3D" parent="PrepTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.06, 0.43, 0.38)
+radius = 0.035
+height = 0.86
+sides = 8
+material = ExtResource("3_metal")
+
+[node name="Leg4" type="CSGCylinder3D" parent="PrepTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.06, 0.43, 0.38)
+radius = 0.035
+height = 0.86
+sides = 8
+material = ExtResource("3_metal")
+
+[node name="CleaverBlade" type="CSGBox3D" parent="PrepTable"]
+transform = Transform3D(0.94, 0, 0.34, 0, 1, 0, -0.34, 0, 0.94, 0.72, 0.92, -0.25)
+size = Vector3(0.3, 0.02, 0.15)
+material = ExtResource("3_metal")
+
+[node name="ClipboardPaper" type="CSGBox3D" parent="PrepTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0.915, 0.18)
+size = Vector3(0.32, 0.02, 0.42)
+material = ExtResource("4_paper")
+
+[node name="TablePuddle" type="Node3D" parent="."]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -0.25, 0.068, 1.4)
+
+[node name="Quad" type="MeshInstance3D" parent="TablePuddle"]
+mesh = SubResource("QuadMesh_pool_table")
+cast_shadow = 0
+
+[node name="LoreNote" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 1.0, 2.08)
+script = ExtResource("2_interact")
+prompt_text = "[ESPACIO] Recoger registro de pedidos"
+interaction_type = "note"
+note_id = "cold_room_ledger"
+note_title = "Registro de Carnicería"
+note_body = "14/10 - 3 piezas colgadas en cámara fría. La 4ta pieza ('pedido especial') ya está empacada en el congelador móvil del patio, lista para sacarla por la persiana..."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LoreNote"]
+shape = SubResource("BoxShape3D_note")

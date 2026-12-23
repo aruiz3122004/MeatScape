@@ -1,0 +1,111 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="1_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="2_metal"]
+[ext_resource type="Material" path="res://assets/materials/mat_porcelain_dirty.tres" id="3_porcelain"]
+[ext_resource type="Material" path="res://assets/materials/mat_brass.tres" id="4_brass"]
+
+[node name="Prop_KitchenUnit" type="Node3D"]
+
+[node name="Counters" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="LowerCabinets" type="CSGBox3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
+size = Vector3(4.2, 0.86, 0.78)
+material = ExtResource("1_wood")
+
+[node name="Countertop" type="CSGBox3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.89, 0.02)
+size = Vector3(4.28, 0.06, 0.84)
+material = ExtResource("3_porcelain")
+
+[node name="SinkCut" type="CSGBox3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0.88, 0.02)
+operation = 2
+size = Vector3(0.8, 0.16, 0.5)
+material = ExtResource("2_metal")
+
+[node name="FaucetNeck" type="CSGCylinder3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 1.05, -0.22)
+radius = 0.022
+height = 0.28
+sides = 8
+material = ExtResource("2_metal")
+
+[node name="FaucetSpout" type="CSGBox3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 1.18, -0.1)
+size = Vector3(0.04, 0.04, 0.24)
+material = ExtResource("2_metal")
+
+[node name="StoveTop" type="CSGBox3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.925, 0.0)
+size = Vector3(0.85, 0.03, 0.65)
+material = ExtResource("2_metal")
+
+[node name="Burner1" type="CSGCylinder3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.945, -0.15)
+radius = 0.1
+height = 0.02
+sides = 12
+material = ExtResource("2_metal")
+
+[node name="Burner2" type="CSGCylinder3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.945, -0.15)
+radius = 0.1
+height = 0.02
+sides = 12
+material = ExtResource("2_metal")
+
+[node name="Burner3" type="CSGCylinder3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.945, 0.15)
+radius = 0.1
+height = 0.02
+sides = 12
+material = ExtResource("2_metal")
+
+[node name="Burner4" type="CSGCylinder3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.945, 0.15)
+radius = 0.1
+height = 0.02
+sides = 12
+material = ExtResource("2_metal")
+
+[node name="UpperCabinets" type="CSGBox3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2.05, -0.2)
+size = Vector3(3.1, 0.72, 0.42)
+material = ExtResource("1_wood")
+
+[node name="Knob1" type="CSGBox3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.62, 0.41)
+size = Vector3(0.04, 0.1, 0.04)
+material = ExtResource("4_brass")
+
+[node name="Knob2" type="CSGBox3D" parent="Counters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.62, 0.41)
+size = Vector3(0.04, 0.1, 0.04)
+material = ExtResource("4_brass")
+
+[node name="Fridge" type="CSGCombiner3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, 0)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Fridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+size = Vector3(0.92, 2.0, 0.82)
+material = ExtResource("3_porcelain")
+
+[node name="FreezerSeam" type="CSGBox3D" parent="Fridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, 0.415)
+size = Vector3(0.88, 0.03, 0.02)
+material = ExtResource("2_metal")
+
+[node name="HandleTop" type="CSGBox3D" parent="Fridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 1.65, 0.45)
+size = Vector3(0.04, 0.28, 0.05)
+material = ExtResource("2_metal")
+
+[node name="HandleBot" type="CSGBox3D" parent="Fridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 1.05, 0.45)
+size = Vector3(0.04, 0.36, 0.05)
+material = ExtResource("2_metal")

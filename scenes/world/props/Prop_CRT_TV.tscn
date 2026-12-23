@@ -1,0 +1,108 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/TVController.gd" id="1_tv_ctrl"]
+[ext_resource type="Script" path="res://scripts/world/Interactable.gd" id="2_interact"]
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="3_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="4_metal"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tv"]
+size = Vector3(0.95, 1.35, 1.25)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crt_off"]
+albedo_color = Color(0.025, 0.028, 0.032, 1)
+metallic = 0.15
+roughness = 0.12
+
+[sub_resource type="QuadMesh" id="QuadMesh_screen"]
+size = Vector2(0.62, 0.5)
+
+[node name="Prop_CRT_TV" type="Node3D"]
+script = ExtResource("1_tv_ctrl")
+
+[node name="StandTop" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+size = Vector3(0.68, 0.06, 1.28)
+material = ExtResource("3_wood")
+
+[node name="StandShelf" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+size = Vector3(0.62, 0.05, 1.2)
+material = ExtResource("3_wood")
+
+[node name="Leg1" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26, 0.28, -0.56)
+size = Vector3(0.06, 0.56, 0.06)
+material = ExtResource("3_wood")
+
+[node name="Leg2" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 0.28, -0.56)
+size = Vector3(0.06, 0.56, 0.06)
+material = ExtResource("3_wood")
+
+[node name="Leg3" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26, 0.28, 0.56)
+size = Vector3(0.06, 0.56, 0.06)
+material = ExtResource("3_wood")
+
+[node name="Leg4" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 0.28, 0.56)
+size = Vector3(0.06, 0.56, 0.06)
+material = ExtResource("3_wood")
+
+[node name="TVBody" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.92, 0)
+size = Vector3(0.54, 0.66, 0.88)
+material = ExtResource("4_metal")
+
+[node name="TVScreenOff" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.253, 0.94, -0.06)
+mesh = SubResource("QuadMesh_screen")
+surface_material_override/0 = SubResource("StandardMaterial3D_crt_off")
+
+[node name="TVScreenOn" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.258, 0.94, -0.06)
+visible = false
+mesh = SubResource("QuadMesh_screen")
+
+[node name="Knob1" type="CSGCylinder3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.27, 1.06, 0.34)
+radius = 0.035
+height = 0.04
+sides = 10
+material = ExtResource("3_wood")
+
+[node name="Knob2" type="CSGCylinder3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.27, 0.95, 0.34)
+radius = 0.035
+height = 0.04
+sides = 10
+material = ExtResource("3_wood")
+
+[node name="AntennaL" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866, 0.5, 0, -0.5, 0.866, 0, 1.44, -0.18)
+radius = 0.01
+height = 0.45
+sides = 6
+material = ExtResource("4_metal")
+
+[node name="AntennaR" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866, -0.5, 0, 0.5, 0.866, 0, 1.44, 0.18)
+radius = 0.01
+height = 0.45
+sides = 6
+material = ExtResource("4_metal")
+
+[node name="ScreenLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.96, 0)
+visible = false
+light_color = Color(0.55, 0.75, 1, 1)
+light_energy = 1.4
+omni_range = 6.5
+
+[node name="TVInteract" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+script = ExtResource("2_interact")
+interaction_type = "tv_news"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TVInteract"]
+shape = SubResource("BoxShape3D_tv")

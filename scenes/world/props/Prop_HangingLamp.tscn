@@ -1,0 +1,50 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="1_metal"]
+[ext_resource type="Material" path="res://assets/materials/mat_bulb_glow.tres" id="2_bulb"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shade_inner"]
+albedo_color = Color(0.75, 0.72, 0.66, 1)
+roughness = 0.85
+
+[node name="Prop_HangingLamp" type="Node3D"]
+
+[node name="Canopy" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+radius = 0.09
+height = 0.08
+sides = 12
+material = ExtResource("1_metal")
+
+[node name="Cord" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+radius = 0.015
+height = 0.62
+sides = 8
+material = ExtResource("1_metal")
+
+[node name="ShadeCSG" type="CSGCombiner3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.68, 0)
+
+[node name="OuterCone" type="CSGCylinder3D" parent="ShadeCSG"]
+radius = 0.24
+height = 0.16
+sides = 16
+cone = true
+material = ExtResource("1_metal")
+
+[node name="InnerCone" type="CSGCylinder3D" parent="ShadeCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.015, 0)
+operation = 2
+radius = 0.215
+height = 0.15
+sides = 16
+cone = true
+material = SubResource("StandardMaterial3D_shade_inner")
+
+[node name="Bulb" type="CSGSphere3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.73, 0)
+radius = 0.058
+radial_segments = 10
+rings = 6
+material = ExtResource("2_bulb")

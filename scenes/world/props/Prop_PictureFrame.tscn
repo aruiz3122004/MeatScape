@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="1_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_wallpaper_dirty.tres" id="2_canvas"]
+
+[node name="Prop_PictureFrame" type="Node3D"]
+
+[node name="Frame" type="CSGBox3D" parent="."]
+size = Vector3(0.95, 1.2, 0.06)
+material = ExtResource("1_wood")
+
+[node name="Canvas" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+size = Vector3(0.76, 1.0, 0.03)
+material = ExtResource("2_canvas")

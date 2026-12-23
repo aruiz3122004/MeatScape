@@ -1,0 +1,22 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_fabric_dark.tres" id="1_rug"]
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="2_border"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_outer"]
+size = Vector3(3.4, 0.014, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_inner"]
+size = Vector3(3, 0.01, 2)
+
+[node name="Prop_Rug" type="Node3D"]
+
+[node name="Outer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, 0)
+material_override = ExtResource("2_border")
+mesh = SubResource("BoxMesh_outer")
+
+[node name="Inner" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.019, 0)
+material_override = ExtResource("1_rug")
+mesh = SubResource("BoxMesh_inner")

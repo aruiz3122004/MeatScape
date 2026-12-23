@@ -1,0 +1,56 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="1_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="2_metal"]
+[ext_resource type="Material" path="res://assets/materials/mat_porcelain_dirty.tres" id="3_paper"]
+[ext_resource type="Material" path="res://assets/materials/mat_meat_cold.tres" id="4_red"]
+
+[node name="Prop_EvidenceBoard" type="Node3D"]
+
+[node name="CSG" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="FilingCabinet" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+size = Vector3(0.62, 1.36, 0.56)
+material = ExtResource("2_metal")
+
+[node name="VHSTape1" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 1.39, 0.05)
+size = Vector3(0.22, 0.04, 0.14)
+material = ExtResource("2_metal")
+
+[node name="VHSTape2" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, -0.06, 1.43, 0.04)
+size = Vector3(0.22, 0.04, 0.14)
+material = ExtResource("2_metal")
+
+[node name="CorkFrame" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.65, 0.22)
+size = Vector3(1.65, 1.15, 0.08)
+material = ExtResource("1_wood")
+
+[node name="Flyer1" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.82, 0.165)
+size = Vector3(0.28, 0.36, 0.02)
+material = ExtResource("3_paper")
+
+[node name="Flyer2" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(0.985, 0.174, 0, -0.174, 0.985, 0, 0, 0, 1, 0.96, 1.78, 0.165)
+size = Vector3(0.3, 0.34, 0.02)
+material = ExtResource("3_paper")
+
+[node name="Flyer3" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(0.985, -0.174, 0, 0.174, 0.985, 0, 0, 0, 1, 1.42, 1.62, 0.165)
+size = Vector3(0.28, 0.36, 0.02)
+material = ExtResource("3_paper")
+
+[node name="RedString1" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(0.996, -0.087, 0, 0.087, 0.996, 0, 0, 0, 1, 0.72, 1.8, 0.15)
+size = Vector3(0.55, 0.018, 0.018)
+material = ExtResource("4_red")
+
+[node name="RedString2" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(0.966, -0.259, 0, 0.259, 0.966, 0, 0, 0, 1, 1.2, 1.7, 0.15)
+size = Vector3(0.52, 0.018, 0.018)
+material = ExtResource("4_red")

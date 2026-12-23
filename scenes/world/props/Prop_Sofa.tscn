@@ -1,0 +1,93 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="1_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_fabric_dark.tres" id="2_fabric"]
+
+[node name="Prop_Sofa" type="Node3D"]
+
+[node name="Frame" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Base" type="CSGBox3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+size = Vector3(0.92, 0.16, 2.6)
+material = ExtResource("1_wood")
+
+[node name="LegFL" type="CSGBox3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.07, -1.16)
+size = Vector3(0.09, 0.14, 0.09)
+material = ExtResource("1_wood")
+
+[node name="LegFR" type="CSGBox3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.07, 1.16)
+size = Vector3(0.09, 0.14, 0.09)
+material = ExtResource("1_wood")
+
+[node name="LegBL" type="CSGBox3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.07, -1.16)
+size = Vector3(0.09, 0.14, 0.09)
+material = ExtResource("1_wood")
+
+[node name="LegBR" type="CSGBox3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.07, 1.16)
+size = Vector3(0.09, 0.14, 0.09)
+material = ExtResource("1_wood")
+
+[node name="Cushion1" type="CSGBox3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.38, -0.78)
+size = Vector3(0.76, 0.18, 0.74)
+material = ExtResource("2_fabric")
+
+[node name="Cushion2" type="CSGBox3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.38, 0)
+size = Vector3(0.76, 0.18, 0.74)
+material = ExtResource("2_fabric")
+
+[node name="Cushion3" type="CSGBox3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.38, 0.78)
+size = Vector3(0.76, 0.18, 0.74)
+material = ExtResource("2_fabric")
+
+[node name="Backrest" type="CSGBox3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 0.68, 0)
+size = Vector3(0.24, 0.66, 2.52)
+material = ExtResource("2_fabric")
+
+[node name="ArmL" type="CSGBox3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.5, -1.24)
+size = Vector3(0.88, 0.44, 0.18)
+material = ExtResource("2_fabric")
+
+[node name="ArmR" type="CSGBox3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.5, 1.24)
+size = Vector3(0.88, 0.44, 0.18)
+material = ExtResource("2_fabric")
+
+[node name="CoffeeTable" type="CSGCombiner3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0, 0)
+use_collision = true
+
+[node name="Top" type="CSGBox3D" parent="CoffeeTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+size = Vector3(0.72, 0.06, 1.4)
+material = ExtResource("1_wood")
+
+[node name="Leg1" type="CSGBox3D" parent="CoffeeTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.2, -0.6)
+size = Vector3(0.06, 0.4, 0.06)
+material = ExtResource("1_wood")
+
+[node name="Leg2" type="CSGBox3D" parent="CoffeeTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.2, -0.6)
+size = Vector3(0.06, 0.4, 0.06)
+material = ExtResource("1_wood")
+
+[node name="Leg3" type="CSGBox3D" parent="CoffeeTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.2, 0.6)
+size = Vector3(0.06, 0.4, 0.06)
+material = ExtResource("1_wood")
+
+[node name="Leg4" type="CSGBox3D" parent="CoffeeTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.2, 0.6)
+size = Vector3(0.06, 0.4, 0.06)
+material = ExtResource("1_wood")

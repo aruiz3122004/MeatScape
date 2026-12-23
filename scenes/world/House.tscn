@@ -1,0 +1,641 @@
+[gd_scene load_steps=17 format=3 uid="uid://b5wrya78xlgkf"]
+
+[ext_resource type="PackedScene" uid="uid://dpdyqg7esdu4c" path="res://scenes/player/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/world/VentDuct.tscn" id="2_vent"]
+[ext_resource type="Script" uid="uid://ds5nteq8w71m4" path="res://scripts/world/Interactable.gd" id="3_interact"]
+[ext_resource type="Material" path="res://assets/materials/mat_concrete_raw.tres" id="4_concrete"]
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="5_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="6_metal"]
+[ext_resource type="Material" path="res://assets/materials/mat_tile_dirty.tres" id="7_tile"]
+[ext_resource type="Material" path="res://assets/materials/mat_wallpaper_dirty.tres" id="8_wallpaper"]
+[ext_resource type="Material" path="res://assets/materials/mat_meat_cold.tres" id="9_meat"]
+
+[sub_resource type="Environment" id="Environment_house"]
+background_mode = 1
+background_color = Color(0.015, 0.018, 0.024, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.1, 0.11, 0.14, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.035, 0.04, 0.05, 1)
+fog_density = 0.045
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door"]
+size = Vector3(0.25, 2.2, 1.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_panel"]
+size = Vector3(0.35, 2.4, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_small"]
+size = Vector3(0.7, 0.7, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_front_door"]
+size = Vector3(1.5, 2.3, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_shutter"]
+size = Vector3(0.35, 3, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_prop"]
+size = Vector3(1.2, 1.2, 0.8)
+
+[node name="House" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_house")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 16, 0)
+light_color = Color(0.65, 0.72, 0.9, 1)
+light_energy = 0.16
+shadow_enabled = true
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, -3.2, -1)
+
+[node name="VentDuct" parent="." instance=ExtResource("2_vent")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.5, -6)
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="BasementCSG" type="CSGCombiner3D" parent="Architecture"]
+use_collision = true
+
+[node name="BasementFloor" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, -3.45, -1)
+size = Vector3(16, 0.3, 7)
+material = ExtResource("4_concrete")
+
+[node name="BasementNorthWall" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, -1.8, -4.15)
+size = Vector3(16, 3.2, 0.3)
+material = ExtResource("4_concrete")
+
+[node name="BasementSouthWall" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, -1.8, 2.15)
+size = Vector3(16, 3.2, 0.3)
+material = ExtResource("4_concrete")
+
+[node name="BasementWestWall" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.15, -1.8, -1)
+size = Vector3(0.3, 3.2, 6.6)
+material = ExtResource("4_concrete")
+
+[node name="BasementEastWall" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, -1.8, -1)
+size = Vector3(0.3, 3.2, 6.6)
+material = ExtResource("4_concrete")
+
+[node name="CellDividerWall" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -1.8, -1)
+size = Vector3(0.24, 3.2, 6.2)
+material = ExtResource("4_concrete")
+
+[node name="CellDoorCut" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -2.15, 0.5)
+operation = 2
+size = Vector3(0.8, 2.3, 1.35)
+
+[node name="SecretDividerWall" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -1.8, -1)
+size = Vector3(0.24, 3.2, 6.2)
+material = ExtResource("4_concrete")
+
+[node name="SecretDoorCut" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -2.1, -1)
+operation = 2
+size = Vector3(0.8, 2.4, 1.65)
+
+[node name="BasementStairWellCut" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, -1.9, 2.15)
+operation = 2
+size = Vector3(2.6, 2.8, 0.9)
+
+[node name="BasementStairRamp" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 0.805, 0.593, 0, -0.593, 0.805, 2.75, -1.75, 3.85)
+size = Vector3(2.4, 0.25, 5.5)
+material = ExtResource("4_concrete")
+
+[node name="SecretFloorTile" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, -3.28, -1)
+size = Vector3(4.3, 0.06, 6)
+material = ExtResource("7_tile")
+
+[node name="GroundCSG" type="CSGCombiner3D" parent="Architecture"]
+use_collision = true
+
+[node name="GroundFloorMain" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+size = Vector3(16.4, 0.3, 14.4)
+material = ExtResource("5_wood")
+
+[node name="GroundFloorKitchenTile" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 0.01, -3.5)
+size = Vector3(7.4, 0.04, 6.8)
+material = ExtResource("7_tile")
+
+[node name="GroundBasementCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, -0.15, 3.9)
+operation = 2
+size = Vector3(2.65, 1, 4.4)
+
+[node name="GroundNorthWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -7.15)
+size = Vector3(16.4, 3.2, 0.3)
+material = ExtResource("8_wallpaper")
+
+[node name="GroundSouthWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 7.15)
+size = Vector3(16.4, 3.2, 0.3)
+material = ExtResource("8_wallpaper")
+
+[node name="FrontDoorCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 7.15)
+operation = 2
+size = Vector3(1.5, 2.4, 0.9)
+
+[node name="GroundWestWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 1.6, 0)
+size = Vector3(0.3, 3.2, 14.4)
+material = ExtResource("8_wallpaper")
+
+[node name="GroundEastWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 1.6, 0)
+size = Vector3(0.3, 3.2, 14.4)
+material = ExtResource("8_wallpaper")
+
+[node name="PatioDoorCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 1.2, -2)
+operation = 2
+size = Vector3(0.9, 2.4, 1.5)
+
+[node name="KitchenDivider" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.6, -2.2)
+size = Vector3(0.22, 3.2, 9.6)
+material = ExtResource("8_wallpaper")
+
+[node name="KitchenDoorCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.15, -2)
+operation = 2
+size = Vector3(0.8, 2.3, 1.4)
+
+[node name="LivingKitchenWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 1.6, 0)
+size = Vector3(7.6, 3.2, 0.22)
+material = ExtResource("8_wallpaper")
+
+[node name="LivingKitchenCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 1.15, 0)
+operation = 2
+size = Vector3(1.5, 2.3, 0.8)
+
+[node name="GroundToUpperRamp" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 0.863, 0.505, 0, -0.505, 0.863, 6, 1.75, -2.5)
+size = Vector3(2.2, 0.25, 6.8)
+material = ExtResource("5_wood")
+
+[node name="PatioFloor" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.65, -0.15, -1.5)
+size = Vector3(7, 0.3, 11.4)
+material = ExtResource("4_concrete")
+
+[node name="PatioNorthWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.65, 1.6, -7.15)
+size = Vector3(7.2, 3.2, 0.3)
+material = ExtResource("4_concrete")
+
+[node name="PatioSouthWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.65, 1.6, 4.15)
+size = Vector3(7.2, 3.2, 0.3)
+material = ExtResource("4_concrete")
+
+[node name="PatioEastWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.15, 1.6, -1.5)
+size = Vector3(0.3, 3.2, 11.6)
+material = ExtResource("4_concrete")
+
+[node name="PatioShutterCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.15, 1.5, -1.5)
+operation = 2
+size = Vector3(0.9, 3, 4)
+
+[node name="UpperCSG" type="CSGCombiner3D" parent="Architecture"]
+use_collision = true
+
+[node name="UpperFloor" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, 0)
+size = Vector3(16.4, 0.3, 14.4)
+material = ExtResource("5_wood")
+
+[node name="UpperStairCut" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.35, -2.5)
+operation = 2
+size = Vector3(2.45, 1, 6.2)
+
+[node name="UpperNorthWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, -7.15)
+size = Vector3(16.4, 3.2, 0.3)
+material = ExtResource("8_wallpaper")
+
+[node name="UpperSouthWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, 7.15)
+size = Vector3(16.4, 3.2, 0.3)
+material = ExtResource("8_wallpaper")
+
+[node name="UpperWestWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 5.1, 0)
+size = Vector3(0.3, 3.2, 14.4)
+material = ExtResource("8_wallpaper")
+
+[node name="UpperEastWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 5.1, 0)
+size = Vector3(0.3, 3.2, 14.4)
+material = ExtResource("8_wallpaper")
+
+[node name="CamRoomWallN" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 5.1, 1.2)
+size = Vector3(7, 3.2, 0.22)
+material = ExtResource("8_wallpaper")
+
+[node name="CamRoomDoorCut" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 4.65, 1.2)
+operation = 2
+size = Vector3(1.4, 2.3, 0.8)
+
+[node name="DuctRoomWallS" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 5.1, -1.2)
+size = Vector3(7, 3.2, 0.22)
+material = ExtResource("8_wallpaper")
+
+[node name="DuctRoomDoorCut" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 4.65, -1.2)
+operation = 2
+size = Vector3(1.4, 2.3, 0.8)
+
+[node name="DuctRoomWallE" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 5.1, -4.15)
+size = Vector3(0.22, 3.2, 6)
+material = ExtResource("8_wallpaper")
+
+[node name="DuctEntryCut" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 4.15, -6)
+operation = 2
+size = Vector3(1, 1.2, 1.2)
+
+[node name="BathWallN" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5.1, 1.2)
+size = Vector3(7, 3.2, 0.22)
+material = ExtResource("8_wallpaper")
+
+[node name="BathDoorCut" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 4.65, 1.2)
+operation = 2
+size = Vector3(1.4, 2.3, 0.8)
+
+[node name="BathFloorTile" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.51, 4.15)
+size = Vector3(7, 0.04, 5.7)
+material = ExtResource("7_tile")
+
+[node name="UpperToAtticRamp" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 0.819, -0.573, 0, 0.573, 0.819, 0.5, 5.25, -3.7)
+size = Vector3(2.2, 0.25, 6)
+material = ExtResource("5_wood")
+
+[node name="AtticCSG" type="CSGCombiner3D" parent="Architecture"]
+use_collision = true
+
+[node name="AtticFloor" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.85, -0.75)
+size = Vector3(12.4, 0.3, 11.8)
+material = ExtResource("5_wood")
+
+[node name="AtticStairCut" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 6.85, -3.7)
+operation = 2
+size = Vector3(2.6, 1, 5.2)
+
+[node name="AtticCeiling" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.85, -0.75)
+size = Vector3(12.4, 0.3, 11.8)
+material = ExtResource("5_wood")
+
+[node name="AtticNorthWall" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.35, -6.5)
+size = Vector3(12.4, 3, 0.3)
+material = ExtResource("5_wood")
+
+[node name="AtticSouthWall" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.35, 5)
+size = Vector3(12.4, 3, 0.3)
+material = ExtResource("5_wood")
+
+[node name="AtticWestWall" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.05, 8.35, -0.75)
+size = Vector3(0.3, 3, 11.8)
+material = ExtResource("5_wood")
+
+[node name="AtticEastWall" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.05, 8.35, -0.75)
+size = Vector3(0.3, 3, 11.8)
+material = ExtResource("5_wood")
+
+[node name="PropsAndInteractables" type="Node3D" parent="."]
+
+[node name="BasementDoorPivot" type="Node3D" parent="PropsAndInteractables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -3.3, -0.15)
+
+[node name="DoorMesh" type="CSGBox3D" parent="PropsAndInteractables/BasementDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.65)
+size = Vector3(0.14, 2.2, 1.3)
+material = ExtResource("6_metal")
+
+[node name="BasementDoorInteract" type="StaticBody3D" parent="PropsAndInteractables/BasementDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.65)
+script = ExtResource("3_interact")
+interaction_type = "basement_door"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PropsAndInteractables/BasementDoorPivot/BasementDoorInteract"]
+shape = SubResource("BoxShape3D_door")
+
+[node name="SecretWallPivot" type="Node3D" parent="PropsAndInteractables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -3.3, -1)
+
+[node name="FakeShelfMesh" type="CSGBox3D" parent="PropsAndInteractables/SecretWallPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+size = Vector3(0.28, 2.4, 1.65)
+material = ExtResource("5_wood")
+
+[node name="SecretWallInteract" type="StaticBody3D" parent="PropsAndInteractables/SecretWallPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+script = ExtResource("3_interact")
+interaction_type = "secret_wall"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PropsAndInteractables/SecretWallPivot/SecretWallInteract"]
+shape = SubResource("BoxShape3D_wall_panel")
+
+[node name="ColdRoomProps" type="Node3D" parent="PropsAndInteractables"]
+
+[node name="MeatRail" type="CSGBox3D" parent="PropsAndInteractables/ColdRoomProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, -0.7, -1)
+size = Vector3(0.12, 0.12, 4.4)
+material = ExtResource("6_metal")
+
+[node name="Hook1" type="CSGBox3D" parent="PropsAndInteractables/ColdRoomProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, -1.2, -2.2)
+size = Vector3(0.08, 0.9, 0.08)
+material = ExtResource("6_metal")
+
+[node name="BodyBag1" type="CSGBox3D" parent="PropsAndInteractables/ColdRoomProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, -2.05, -2.2)
+size = Vector3(0.55, 1.4, 0.45)
+material = ExtResource("9_meat")
+
+[node name="BodyBag2" type="CSGBox3D" parent="PropsAndInteractables/ColdRoomProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, -2.05, -0.8)
+size = Vector3(0.55, 1.4, 0.45)
+material = ExtResource("9_meat")
+
+[node name="ButcherTable" type="CSGBox3D" parent="PropsAndInteractables/ColdRoomProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, -2.85, 0.8)
+size = Vector3(1.6, 0.85, 0.9)
+material = ExtResource("6_metal")
+
+[node name="LoreNote" type="StaticBody3D" parent="PropsAndInteractables/ColdRoomProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, -2.35, 0.8)
+script = ExtResource("3_interact")
+prompt_text = "[E] Leer registro de pedidos"
+info_message = "Registro de la carnicería: las fechas coinciden con las personas desaparecidas de las noticias."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PropsAndInteractables/ColdRoomProps/LoreNote"]
+shape = SubResource("BoxShape3D_small")
+
+[node name="FrontDoorPivot" type="Node3D" parent="PropsAndInteractables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0, 7)
+
+[node name="DoorMesh" type="CSGBox3D" parent="PropsAndInteractables/FrontDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.15, 0)
+size = Vector3(1.5, 2.3, 0.16)
+material = ExtResource("5_wood")
+
+[node name="PadlockMesh" type="CSGBox3D" parent="PropsAndInteractables/FrontDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 1.05, -0.14)
+size = Vector3(0.2, 0.24, 0.12)
+material = ExtResource("6_metal")
+
+[node name="KeyLockMesh" type="CSGBox3D" parent="PropsAndInteractables/FrontDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 1.4, -0.14)
+size = Vector3(0.18, 0.18, 0.1)
+material = ExtResource("6_metal")
+
+[node name="ElectricalLockMesh" type="CSGBox3D" parent="PropsAndInteractables/FrontDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.35, -0.14)
+size = Vector3(0.28, 0.4, 0.14)
+material = ExtResource("9_meat")
+
+[node name="FrontDoorInteract" type="StaticBody3D" parent="PropsAndInteractables/FrontDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.15, 0)
+script = ExtResource("3_interact")
+interaction_type = "front_door"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PropsAndInteractables/FrontDoorPivot/FrontDoorInteract"]
+shape = SubResource("BoxShape3D_front_door")
+
+[node name="PatioShutter" type="Node3D" parent="PropsAndInteractables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 1.5, -1.5)
+
+[node name="ShutterMesh" type="CSGBox3D" parent="PropsAndInteractables/PatioShutter"]
+size = Vector3(0.2, 3, 4)
+material = ExtResource("6_metal")
+
+[node name="ShutterInteract" type="StaticBody3D" parent="PropsAndInteractables/PatioShutter"]
+script = ExtResource("3_interact")
+prompt_text = "[E] Inspeccionar persiana metálica"
+info_message = "Persiana metálica enrollable bloqueada desde afuera. La única salida real es la Puerta Principal."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PropsAndInteractables/PatioShutter/ShutterInteract"]
+shape = SubResource("BoxShape3D_shutter")
+
+[node name="TVStand" type="Node3D" parent="PropsAndInteractables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.6, 3.5)
+
+[node name="TVBox" type="CSGBox3D" parent="PropsAndInteractables/TVStand"]
+size = Vector3(0.6, 0.8, 1.2)
+material = ExtResource("6_metal")
+
+[node name="ScreenLight" type="OmniLight3D" parent="PropsAndInteractables/TVStand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.2, 0)
+visible = false
+light_color = Color(0.4, 0.65, 0.95, 1)
+light_energy = 1.6
+omni_range = 6.0
+
+[node name="TVInteract" type="StaticBody3D" parent="PropsAndInteractables/TVStand"]
+script = ExtResource("3_interact")
+interaction_type = "tv_news"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PropsAndInteractables/TVStand/TVInteract"]
+shape = SubResource("BoxShape3D_prop")
+
+[node name="WallClock" type="CSGBox3D" parent="PropsAndInteractables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 2.2, 6.88)
+size = Vector3(0.45, 0.45, 0.08)
+material = ExtResource("5_wood")
+
+[node name="CameraDesk" type="Node3D" parent="PropsAndInteractables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 4, 5.2)
+
+[node name="DeskMesh" type="CSGBox3D" parent="PropsAndInteractables/CameraDesk"]
+size = Vector3(1.6, 0.8, 0.9)
+material = ExtResource("5_wood")
+
+[node name="MonitorMesh" type="CSGBox3D" parent="PropsAndInteractables/CameraDesk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+size = Vector3(0.8, 0.5, 0.45)
+material = ExtResource("6_metal")
+
+[node name="MonitorLight" type="OmniLight3D" parent="PropsAndInteractables/CameraDesk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.5)
+light_color = Color(0.3, 0.9, 0.5, 1)
+light_energy = 0.8
+omni_range = 4.0
+
+[node name="MonitorInteract" type="StaticBody3D" parent="PropsAndInteractables/CameraDesk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+script = ExtResource("3_interact")
+interaction_type = "camera_monitor"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PropsAndInteractables/CameraDesk/MonitorInteract"]
+shape = SubResource("BoxShape3D_prop")
+
+[node name="AtticPCDesk" type="Node3D" parent="PropsAndInteractables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 7.45, 2)
+
+[node name="DeskMesh" type="CSGBox3D" parent="PropsAndInteractables/AtticPCDesk"]
+size = Vector3(1.5, 0.8, 0.85)
+material = ExtResource("5_wood")
+
+[node name="PCMonitor" type="CSGBox3D" parent="PropsAndInteractables/AtticPCDesk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+size = Vector3(0.6, 0.5, 0.5)
+material = ExtResource("6_metal")
+
+[node name="PCLight" type="OmniLight3D" parent="PropsAndInteractables/AtticPCDesk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -0.5)
+light_color = Color(0.45, 0.95, 0.65, 1)
+light_energy = 0.9
+omni_range = 4.5
+
+[node name="PCInteract" type="StaticBody3D" parent="PropsAndInteractables/AtticPCDesk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+script = ExtResource("3_interact")
+interaction_type = "attic_pc"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PropsAndInteractables/AtticPCDesk/PCInteract"]
+shape = SubResource("BoxShape3D_prop")
+
+[node name="FurnitureProps" type="Node3D" parent="."]
+
+[node name="KitchenCounter" type="CSGBox3D" parent="FurnitureProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0.45, -5.8)
+use_collision = true
+size = Vector3(3.4, 0.9, 0.8)
+material = ExtResource("5_wood")
+
+[node name="Fridge" type="CSGBox3D" parent="FurnitureProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1, -6.2)
+use_collision = true
+size = Vector3(0.9, 2, 0.85)
+material = ExtResource("6_metal")
+
+[node name="Sofa" type="CSGBox3D" parent="FurnitureProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.4, 3.5)
+use_collision = true
+size = Vector3(0.9, 0.8, 2.4)
+material = ExtResource("8_wallpaper")
+
+[node name="Bathtub" type="CSGBox3D" parent="FurnitureProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 3.85, 5.2)
+use_collision = true
+size = Vector3(1.1, 0.7, 2.1)
+material = ExtResource("7_tile")
+
+[node name="BathCabinet" type="CSGBox3D" parent="FurnitureProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.5, 6.45)
+use_collision = true
+size = Vector3(1.2, 2, 0.7)
+material = ExtResource("5_wood")
+
+[node name="AtticCrate1" type="CSGBox3D" parent="FurnitureProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 7.5, 2.5)
+use_collision = true
+size = Vector3(1.2, 1, 1.2)
+material = ExtResource("5_wood")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="BasementCellBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, -0.7, -1)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 1.15
+shadow_enabled = true
+omni_range = 7.5
+
+[node name="BasementHallBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, -0.7, -1)
+light_color = Color(0.95, 0.8, 0.55, 1)
+light_energy = 0.85
+omni_range = 8.0
+
+[node name="ColdRoomBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, -0.75, -1)
+light_color = Color(0.75, 0.88, 1, 1)
+light_energy = 0.9
+omni_range = 7.0
+
+[node name="KitchenBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 2.75, -3.5)
+light_color = Color(1, 0.88, 0.68, 1)
+omni_range = 9.0
+
+[node name="LivingBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.75, 3.5)
+light_color = Color(0.98, 0.84, 0.64, 1)
+light_energy = 0.85
+omni_range = 9.5
+
+[node name="FrontHallBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 5.2)
+light_color = Color(0.95, 0.72, 0.55, 1)
+light_energy = 0.75
+omni_range = 7.5
+
+[node name="PatioBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 2.8, -1.5)
+light_color = Color(0.72, 0.8, 0.95, 1)
+light_energy = 0.7
+omni_range = 10.0
+
+[node name="UpperCamBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 6.2, 4.2)
+light_color = Color(0.9, 0.88, 0.75, 1)
+light_energy = 0.8
+omni_range = 8.0
+
+[node name="UpperDuctBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 6.2, -4.5)
+light_color = Color(0.92, 0.8, 0.6, 1)
+light_energy = 0.75
+omni_range = 8.0
+
+[node name="BathBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.2, 4.2)
+light_color = Color(0.8, 0.92, 0.95, 1)
+light_energy = 0.8
+omni_range = 8.0
+
+[node name="AtticBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.2, 0.5)
+light_color = Color(0.98, 0.8, 0.55, 1)
+light_energy = 0.9
+omni_range = 9.0

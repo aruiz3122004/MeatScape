@@ -1,0 +1,849 @@
+[gd_scene load_steps=37 format=3 uid="uid://381tdbxtqoyq"]
+
+[ext_resource type="PackedScene" uid="uid://dpdyqg7esdu4c" path="res://scenes/player/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/world/VentDuct.tscn" id="2_vent"]
+[ext_resource type="Script" uid="uid://ds5nteq8w71m4" path="res://scripts/world/Interactable.gd" id="3_interact"]
+[ext_resource type="Material" path="res://assets/materials/mat_concrete_raw.tres" id="4_concrete"]
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="5_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="6_metal"]
+[ext_resource type="Material" path="res://assets/materials/mat_tile_dirty.tres" id="7_tile"]
+[ext_resource type="Material" path="res://assets/materials/mat_wallpaper_dirty.tres" id="8_wallpaper"]
+[ext_resource type="Material" path="res://assets/materials/mat_meat_cold.tres" id="9_meat"]
+[ext_resource type="PackedScene" path="res://scenes/systems/CameraSystem.tscn" id="10_camsys"]
+[ext_resource type="PackedScene" path="res://scenes/systems/SecurityCamera.tscn" id="11_seccam"]
+[ext_resource type="PackedScene" path="res://scenes/world/HidingSpot.tscn" id="12_hiding"]
+[ext_resource type="PackedScene" path="res://scenes/systems/DayNightCycle.tscn" id="13_daynight"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_HangingLamp.tscn" id="14_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_Sofa.tscn" id="15_sofa"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_DiningSet.tscn" id="16_dining"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_KitchenUnit.tscn" id="17_kitchen"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_CRT_TV.tscn" id="18_tv"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_Bed.tscn" id="19_bed"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_Bathtub.tscn" id="20_bath"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_Wardrobe.tscn" id="21_wardrobe"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_ComputerDesk.tscn" id="22_computer"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_ColdRoomProps.tscn" id="23_coldroom"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_WallClock.tscn" id="24_clock"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_Staircase.tscn" id="25_stairs"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_RollerShutter.tscn" id="26_shutter"]
+[ext_resource type="Script" uid="uid://qopaahll1h0n" path="res://scripts/world/HouseDetails.gd" id="27_m45bt"]
+[ext_resource type="NavigationMesh" uid="uid://r4y21gtrx2rh" path="res://scenes/world/navigation/MeatScapeHouse_NavMesh.tres" id="28_7pjub"]
+[ext_resource type="PackedScene" path="res://scenes/world/EnemyBase.tscn" id="29_hedaf"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Prop_KeyItemPickup.tscn" id="30_b06h5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GameEndScreen.tscn" id="31_d6744"]
+
+[sub_resource type="Environment" id="Environment_house"]
+background_mode = 1
+background_color = Color(0.02, 0.024, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.14, 0.15, 0.18, 1)
+ambient_light_energy = 0.52
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.04, 0.045, 0.055, 1)
+fog_density = 0.035
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door"]
+size = Vector3(0.25, 2.25, 1.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_panel"]
+size = Vector3(0.35, 2.4, 1.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_front_door"]
+size = Vector3(1.6, 2.35, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_shutter"]
+size = Vector3(0.35, 3.2, 4.4)
+
+[node name="House" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_house")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 20, 0)
+light_color = Color(0.6, 0.68, 0.9, 1)
+light_energy = 0.2
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_max_distance = 35.0
+
+[node name="DayNightCycle" parent="." instance=ExtResource("13_daynight")]
+sun_moon_light_path = NodePath("../MoonLight")
+world_environment_path = NodePath("../WorldEnvironment")
+
+[node name="CameraSystem" parent="." instance=ExtResource("10_camsys")]
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -3.3, -1.5)
+
+[node name="VentDuct" parent="." instance=ExtResource("2_vent")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 3.6, -9.15)
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="BasementCSG" type="CSGCombiner3D" parent="Architecture"]
+use_collision = true
+
+[node name="BasementFloor" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.55, 0)
+size = Vector3(20.6, 0.3, 16)
+material = ExtResource("4_concrete")
+
+[node name="BasementNorthWall" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.8, -7.85)
+size = Vector3(20.6, 3.5, 0.3)
+material = ExtResource("4_concrete")
+
+[node name="BasementSouthWall" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.8, 7.85)
+size = Vector3(20.6, 3.5, 0.3)
+material = ExtResource("4_concrete")
+
+[node name="BasementWestWall" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.15, -1.8, 0)
+size = Vector3(0.3, 3.5, 16)
+material = ExtResource("4_concrete")
+
+[node name="BasementEastWall" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.15, -1.8, 0)
+size = Vector3(0.3, 3.5, 16)
+material = ExtResource("4_concrete")
+
+[node name="CellDividerEast" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -1.8, -2.5)
+size = Vector3(0.24, 3.5, 10.6)
+material = ExtResource("4_concrete")
+
+[node name="CellDoorCut" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -2.25, 0)
+operation = 2
+size = Vector3(0.9, 2.35, 1.4)
+
+[node name="CellDividerSouth" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, -1.8, 2)
+size = Vector3(7.2, 3.5, 0.24)
+material = ExtResource("4_concrete")
+
+[node name="SecretDividerEast" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -1.8, 5)
+size = Vector3(0.24, 3.5, 6)
+material = ExtResource("4_concrete")
+
+[node name="SecretDoorCut" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -2.2, 4.5)
+operation = 2
+size = Vector3(0.9, 2.45, 1.75)
+
+[node name="SecretFloorTile" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, -3.385, 4.9)
+size = Vector3(6.6, 0.03, 5.4)
+material = ExtResource("7_tile")
+
+[node name="BasementToGroundRamp" type="CSGBox3D" parent="Architecture/BasementCSG"]
+transform = Transform3D(1, 0, 0, 0, 0.891, -0.454, 0, 0.454, 0.891, 6.6, -1.78, 1.85)
+visible = false
+size = Vector3(2.2, 0.22, 7.5)
+material = ExtResource("4_concrete")
+
+[node name="GroundCSG" type="CSGCombiner3D" parent="Architecture"]
+use_collision = true
+
+[node name="GroundFloorMain" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+size = Vector3(22, 0.28, 18)
+material = ExtResource("5_wood")
+
+[node name="GroundKitchenTile" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 0.015, -4.25)
+size = Vector3(8.3, 0.03, 8.9)
+material = ExtResource("7_tile")
+
+[node name="GroundBasementCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, -0.15, 1.9)
+operation = 2
+size = Vector3(2.35, 1.2, 6.4)
+
+[node name="GroundNorthWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -9.15)
+size = Vector3(22.6, 3.6, 0.3)
+material = ExtResource("8_wallpaper")
+
+[node name="GroundSouthWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 9.15)
+size = Vector3(22.6, 3.6, 0.3)
+material = ExtResource("8_wallpaper")
+
+[node name="FrontDoorCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 9.15)
+operation = 2
+size = Vector3(1.65, 2.4, 1)
+
+[node name="RitualPassageCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 1.175, 9.15)
+operation = 2
+size = Vector3(1.48, 2.35, 0.95)
+
+[node name="GroundWestWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.15, 1.8, 0)
+size = Vector3(0.3, 3.6, 18)
+material = ExtResource("8_wallpaper")
+
+[node name="GroundEastWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.15, 1.8, 0)
+size = Vector3(0.3, 3.6, 18)
+material = ExtResource("8_wallpaper")
+
+[node name="PatioDoorCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.15, 1.2, -3.5)
+operation = 2
+size = Vector3(1, 2.4, 1.65)
+
+[node name="WestWingWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.66, 0)
+size = Vector3(0.24, 3.32, 18)
+material = ExtResource("8_wallpaper")
+
+[node name="LivingDoorCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.2, 5)
+operation = 2
+size = Vector3(0.9, 2.4, 1.8)
+
+[node name="KitchenDoorCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.2, -4.5)
+operation = 2
+size = Vector3(0.9, 2.4, 1.8)
+
+[node name="LivingKitchenWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 1.66, 0.5)
+size = Vector3(8.4, 3.32, 0.24)
+material = ExtResource("8_wallpaper")
+
+[node name="LivingKitchenCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 1.2, 0.5)
+operation = 2
+size = Vector3(1.8, 2.4, 0.9)
+
+[node name="GroundToUpperRamp" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 0.891, -0.454, 0, 0.454, 0.891, 0, 1.72, 0.25)
+visible = false
+size = Vector3(2.4, 0.22, 7.93)
+material = ExtResource("5_wood")
+
+[node name="PatioFloor" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.65, -0.14, -1.5)
+size = Vector3(8.7, 0.28, 15)
+material = ExtResource("4_concrete")
+
+[node name="PatioNorthWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 1.8, -9.15)
+size = Vector3(9, 3.6, 0.3)
+material = ExtResource("4_concrete")
+
+[node name="PatioSouthWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 1.8, 6.15)
+size = Vector3(9, 3.6, 0.3)
+material = ExtResource("4_concrete")
+
+[node name="PatioEastWall" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.15, 1.8, -1.5)
+size = Vector3(0.3, 3.6, 15.6)
+material = ExtResource("4_concrete")
+
+[node name="PatioShutterCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.15, 1.6, -1.5)
+operation = 2
+size = Vector3(1, 3.2, 4.4)
+
+[node name="DuctExitCut" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.64, -9.15)
+operation = 2
+size = Vector3(1.36, 1.28, 1.2)
+
+[node name="PatioRoof" type="CSGBox3D" parent="Architecture/GroundCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 3.65, -1.5)
+size = Vector3(9, 0.28, 15.6)
+material = ExtResource("6_metal")
+
+[node name="UpperCSG" type="CSGCombiner3D" parent="Architecture"]
+use_collision = true
+
+[node name="UpperFloor" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.46, 0)
+size = Vector3(22, 0.28, 18)
+material = ExtResource("5_wood")
+
+[node name="UpperStairCut" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 0.35)
+operation = 2
+size = Vector3(2.55, 1.2, 6.8)
+
+[node name="UpperNorthWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.42, -9.15)
+size = Vector3(22.6, 3.56, 0.3)
+material = ExtResource("8_wallpaper")
+
+[node name="UpperSouthWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.42, 9.15)
+size = Vector3(22.6, 3.56, 0.3)
+material = ExtResource("8_wallpaper")
+
+[node name="UpperWestWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.15, 5.42, 0)
+size = Vector3(0.3, 3.56, 18)
+material = ExtResource("8_wallpaper")
+
+[node name="UpperEastWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.15, 5.42, 0)
+size = Vector3(0.3, 3.56, 18)
+material = ExtResource("8_wallpaper")
+
+[node name="CamRoomEastWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 5.26, 5)
+size = Vector3(0.24, 3.32, 8)
+material = ExtResource("8_wallpaper")
+
+[node name="CamRoomDoorCut" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.8, 4.2)
+operation = 2
+size = Vector3(0.9, 2.4, 1.6)
+
+[node name="CamRoomNorthWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 5.26, 1)
+size = Vector3(8.2, 3.32, 0.24)
+material = ExtResource("8_wallpaper")
+
+[node name="DuctRoomEastWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 5.26, -5)
+size = Vector3(0.24, 3.32, 8)
+material = ExtResource("8_wallpaper")
+
+[node name="DuctRoomDoorCut" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.8, -4)
+operation = 2
+size = Vector3(0.9, 2.4, 1.6)
+
+[node name="DuctEntryCut" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 4.24, -9.15)
+operation = 2
+size = Vector3(1.36, 1.28, 1.2)
+
+[node name="DuctRoomSouthWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 5.26, -1)
+size = Vector3(8.2, 3.32, 0.24)
+material = ExtResource("8_wallpaper")
+
+[node name="BathWestWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 5.26, 5.75)
+size = Vector3(0.24, 3.32, 6.6)
+material = ExtResource("8_wallpaper")
+
+[node name="BathDoorCut" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 4.8, 5.2)
+operation = 2
+size = Vector3(0.9, 2.4, 1.6)
+
+[node name="BathNorthWall" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 5.26, 2.5)
+size = Vector3(8.6, 3.32, 0.24)
+material = ExtResource("8_wallpaper")
+
+[node name="BathFloorTile" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 3.615, 5.8)
+size = Vector3(8.2, 0.03, 6.1)
+material = ExtResource("7_tile")
+
+[node name="UpperToAtticRamp" type="CSGBox3D" parent="Architecture/UpperCSG"]
+transform = Transform3D(1, 0, 0, 0, 0.891, 0.454, 0, -0.454, 0.891, 7.8, 5.32, -0.65)
+visible = false
+size = Vector3(2, 0.22, 7.93)
+material = ExtResource("5_wood")
+
+[node name="AtticCSG" type="CSGCombiner3D" parent="Architecture"]
+use_collision = true
+
+[node name="AtticFloor" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.06, 0)
+size = Vector3(22, 0.28, 18)
+material = ExtResource("5_wood")
+
+[node name="AtticStairCut" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 7.05, -2.4)
+operation = 2
+size = Vector3(2.15, 1.2, 6.8)
+
+[node name="AtticCeiling" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 10.46, 0)
+size = Vector3(19.4, 0.28, 14.4)
+material = ExtResource("5_wood")
+
+[node name="AtticNorthWall" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 8.76, -7.1)
+size = Vector3(19.4, 3.12, 0.3)
+material = ExtResource("5_wood")
+
+[node name="AtticSouthWall" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 8.76, 7.1)
+size = Vector3(19.4, 3.12, 0.3)
+material = ExtResource("5_wood")
+
+[node name="AtticWestWall" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1, 8.76, 0)
+size = Vector3(0.3, 3.12, 13.8)
+material = ExtResource("5_wood")
+
+[node name="AtticEastWall" type="CSGBox3D" parent="Architecture/AtticCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 8.76, 0)
+size = Vector3(0.3, 3.12, 13.8)
+material = ExtResource("5_wood")
+
+[node name="VisualStaircases" type="Node3D" parent="."]
+
+[node name="BasementStairs" parent="VisualStaircases" instance=ExtResource("25_stairs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, -3.4, 1.9)
+rise_height = 3.4
+run_length = 6.2
+stair_width = 2.2
+
+[node name="GrandFoyerStairs" parent="VisualStaircases" instance=ExtResource("25_stairs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.35)
+
+[node name="AtticStairs" parent="VisualStaircases" instance=ExtResource("25_stairs")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 7.8, 3.6, -2.4)
+stair_width = 2.0
+
+[node name="PropsAndInteractables" type="Node3D" parent="."]
+
+[node name="BasementDoorPivot" type="Node3D" parent="PropsAndInteractables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -3.4, -0.7)
+
+[node name="DoorMesh" type="CSGBox3D" parent="PropsAndInteractables/BasementDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.7)
+size = Vector3(0.14, 2.3, 1.4)
+material = ExtResource("6_metal")
+
+[node name="DoorHandle" type="CSGBox3D" parent="PropsAndInteractables/BasementDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 1.05, 1.2)
+size = Vector3(0.08, 0.08, 0.18)
+material = ExtResource("6_metal")
+
+[node name="BasementDoorInteract" type="StaticBody3D" parent="PropsAndInteractables/BasementDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.7)
+script = ExtResource("3_interact")
+interaction_type = "basement_door"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PropsAndInteractables/BasementDoorPivot/BasementDoorInteract"]
+shape = SubResource("BoxShape3D_door")
+
+[node name="SecretWallPivot" type="Node3D" parent="PropsAndInteractables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -3.4, 4.5)
+
+[node name="FakeShelfMesh" type="CSGBox3D" parent="PropsAndInteractables/SecretWallPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+size = Vector3(0.28, 2.4, 1.75)
+material = ExtResource("5_wood")
+
+[node name="SecretWallInteract" type="StaticBody3D" parent="PropsAndInteractables/SecretWallPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+script = ExtResource("3_interact")
+interaction_type = "secret_wall"
+slide_offset = Vector3(0, 0, 1.9)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PropsAndInteractables/SecretWallPivot/SecretWallInteract"]
+shape = SubResource("BoxShape3D_wall_panel")
+
+[node name="ColdRoomProps" parent="PropsAndInteractables" instance=ExtResource("23_coldroom")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, -3.4, 4.8)
+
+[node name="FrontDoorPivot" type="Node3D" parent="PropsAndInteractables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 9)
+
+[node name="DoorMesh" type="CSGBox3D" parent="PropsAndInteractables/FrontDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.2, 0)
+size = Vector3(1.6, 2.35, 0.16)
+material = ExtResource("5_wood")
+
+[node name="PadlockMesh" type="CSGBox3D" parent="PropsAndInteractables/FrontDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 1.05, -0.14)
+size = Vector3(0.2, 0.24, 0.12)
+material = ExtResource("6_metal")
+
+[node name="KeyLockMesh" type="CSGBox3D" parent="PropsAndInteractables/FrontDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 1.42, -0.14)
+size = Vector3(0.18, 0.18, 0.1)
+material = ExtResource("6_metal")
+
+[node name="ElectricalLockMesh" type="CSGBox3D" parent="PropsAndInteractables/FrontDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.35, -0.14)
+size = Vector3(0.28, 0.4, 0.14)
+material = ExtResource("9_meat")
+
+[node name="FrontDoorInteract" type="StaticBody3D" parent="PropsAndInteractables/FrontDoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.2, 0)
+script = ExtResource("3_interact")
+interaction_type = "front_door"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PropsAndInteractables/FrontDoorPivot/FrontDoorInteract"]
+shape = SubResource("BoxShape3D_front_door")
+
+[node name="PatioShutter" type="Node3D" parent="PropsAndInteractables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.6, -1.5)
+
+[node name="ShutterVisual" parent="PropsAndInteractables/PatioShutter" instance=ExtResource("26_shutter")]
+
+[node name="ShutterInteract" type="StaticBody3D" parent="PropsAndInteractables/PatioShutter"]
+script = ExtResource("3_interact")
+prompt_text = "[ESPACIO] Inspeccionar persiana metálica"
+info_message = "Persiana metálica enrollable bloqueada desde afuera. La única salida real es la Puerta Principal."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PropsAndInteractables/PatioShutter/ShutterInteract"]
+shape = SubResource("BoxShape3D_shutter")
+
+[node name="TVSet" parent="PropsAndInteractables" instance=ExtResource("18_tv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0, 5)
+
+[node name="WallClock" parent="PropsAndInteractables" instance=ExtResource("24_clock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 2.35, 8.95)
+
+[node name="CameraDesk" parent="PropsAndInteractables" instance=ExtResource("22_computer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 3.6, 7.2)
+
+[node name="AtticPCDesk" parent="PropsAndInteractables" instance=ExtResource("22_computer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 7.2, 3.5)
+
+[node name="FurnitureProps" type="Node3D" parent="."]
+
+[node name="KitchenUnit" parent="FurnitureProps" instance=ExtResource("17_kitchen")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0, -8.5)
+
+[node name="DiningSet" parent="FurnitureProps" instance=ExtResource("16_dining")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0, -4)
+
+[node name="SofaSet" parent="FurnitureProps" instance=ExtResource("15_sofa")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6.2, 0, 5)
+
+[node name="BedroomBed" parent="FurnitureProps" instance=ExtResource("19_bed")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 3.6, -4.8)
+
+[node name="BathroomFixtures" parent="FurnitureProps" instance=ExtResource("20_bath")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 3.6, 7)
+
+[node name="BasementWardrobe" parent="FurnitureProps" instance=ExtResource("21_wardrobe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -3.4, -7.2)
+
+[node name="CamRoomWardrobe" parent="FurnitureProps" instance=ExtResource("21_wardrobe")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.5, 3.6, 2.2)
+
+[node name="BathWardrobe" parent="FurnitureProps" instance=ExtResource("21_wardrobe")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 3.6, 8.55)
+
+[node name="AtticCrate1" type="CSGBox3D" parent="FurnitureProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 7.75, 4.5)
+use_collision = true
+size = Vector3(1.4, 1.1, 1.4)
+material = ExtResource("5_wood")
+
+[node name="HangingLamps" type="Node3D" parent="."]
+
+[node name="LampBasementCell" parent="HangingLamps" instance=ExtResource("14_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -2.5)
+
+[node name="LampBasementHall" parent="HangingLamps" instance=ExtResource("14_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -1.5)
+
+[node name="LampColdRoom" parent="HangingLamps" instance=ExtResource("14_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 4.8)
+
+[node name="LampKitchen" parent="HangingLamps" instance=ExtResource("14_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 3.3, -4.5)
+
+[node name="LampLiving" parent="HangingLamps" instance=ExtResource("14_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 3.3, 4.8)
+
+[node name="LampFoyer" parent="HangingLamps" instance=ExtResource("14_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 3.3, 6.2)
+
+[node name="LampUpperHall" parent="HangingLamps" instance=ExtResource("14_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.9, -3.5)
+
+[node name="LampAttic" parent="HangingLamps" instance=ExtResource("14_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 10.3, 0.5)
+
+[node name="SecurityCameras" type="Node3D" parent="."]
+
+[node name="CAM01_Basement" parent="SecurityCameras" instance=ExtResource("11_seccam")]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 9.85, -0.55, -7.55)
+use_look_target = true
+look_target = Vector3(2.5, -2.5, -1)
+
+[node name="CAM02_Kitchen" parent="SecurityCameras" instance=ExtResource("11_seccam")]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -10.85, 3.05, -8.85)
+camera_id = "CAM-02"
+room_name = "Cocina"
+use_look_target = true
+look_target = Vector3(-6.5, 0.8, -4)
+
+[node name="CAM03_LivingRoom" parent="SecurityCameras" instance=ExtResource("11_seccam")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -2.75, 3.05, 8.85)
+camera_id = "CAM-03"
+room_name = "Sala de Estar"
+use_look_target = true
+look_target = Vector3(-7, 0.8, 4.8)
+
+[node name="CAM04_FrontDoor" parent="SecurityCameras" instance=ExtResource("11_seccam")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 3.2, 3.05, 8.85)
+camera_id = "CAM-04"
+room_name = "Puerta Principal"
+use_look_target = true
+look_target = Vector3(0, 1, 4.5)
+
+[node name="CAM05_Patio" parent="SecurityCameras" instance=ExtResource("11_seccam")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 19.85, 3.15, 5.85)
+camera_id = "CAM-05"
+room_name = "Patio"
+use_look_target = true
+look_target = Vector3(15, 1, -1.5)
+
+[node name="CAM06_UpperHall" parent="SecurityCameras" instance=ExtResource("11_seccam")]
+transform = Transform3D(-0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, -0.906308, 4.5, 6.65, -8.85)
+camera_id = "CAM-06"
+room_name = "Pasillo Planta Alta"
+use_look_target = true
+look_target = Vector3(1.5, 4.5, -3.5)
+
+[node name="CAM07_DuctRoom" parent="SecurityCameras" instance=ExtResource("11_seccam")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -10.85, 6.65, -1.25)
+camera_id = "CAM-07"
+room_name = "Habitación 2 (Ducto)"
+use_look_target = true
+look_target = Vector3(-7, 4.4, -5)
+
+[node name="CAM08_Bathroom" parent="SecurityCameras" instance=ExtResource("11_seccam")]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 2.75, 6.65, 2.75)
+camera_id = "CAM-08"
+room_name = "Baño"
+use_look_target = true
+look_target = Vector3(7, 4.4, 6)
+
+[node name="CAM09_Attic" parent="SecurityCameras" instance=ExtResource("11_seccam")]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 9.8, 9.75, -6.8)
+camera_id = "CAM-09"
+room_name = "Ático"
+use_look_target = true
+look_target = Vector3(-1.5, 8, 0.5)
+
+[node name="HidingSpots" type="Node3D" parent="."]
+
+[node name="BasementLocker" parent="HidingSpots" instance=ExtResource("12_hiding")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -3.4, -6.55)
+spot_name = "Armario del Sótano"
+look_out_yaw_deg = 180.0
+hide_eye_y = 1.38
+hide_offset = Vector3(0, 0.02, -0.68)
+exit_offset = Vector3(0, 0.05, 1.05)
+
+[node name="CamRoomCloset" parent="HidingSpots" instance=ExtResource("12_hiding")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.85, 3.6, 2.2)
+spot_name = "Armario (Cuarto de Cámaras)"
+look_out_yaw_deg = -90.0
+hide_eye_y = 1.38
+hide_offset = Vector3(-0.68, 0.02, 0)
+exit_offset = Vector3(1.05, 0.05, 0)
+
+[node name="DuctRoomUnderBed" parent="HidingSpots" instance=ExtResource("12_hiding")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 3.6, -4.8)
+spot_name = "Debajo de la Cama"
+hiding_type = "under_bed"
+look_out_yaw_deg = -90.0
+hide_eye_y = 0.19
+hide_offset = Vector3(-0.22, 0, 0)
+exit_offset = Vector3(1.35, 0.05, 0)
+trigger_size = Vector3(1.9, 1.05, 1.75)
+
+[node name="BathCabinetSpot" parent="HidingSpots" instance=ExtResource("12_hiding")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3.6, 7.9)
+spot_name = "Armario del Baño"
+hide_eye_y = 1.38
+hide_offset = Vector3(0, 0.02, 0.68)
+exit_offset = Vector3(0, 0.05, -1.05)
+
+[node name="AtticCornerSpot" parent="HidingSpots" instance=ExtResource("12_hiding")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 7.2, 4.5)
+spot_name = "Rincón entre Cajas (Ático)"
+hiding_type = "corner"
+look_out_yaw_deg = -16.0
+hide_eye_y = 0.95
+exit_offset = Vector3(-1.6, 0.05, 0)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="BasementCellBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, -0.85, -2.5)
+light_color = Color(1, 0.85, 0.58, 1)
+light_energy = 1.5
+shadow_enabled = true
+omni_range = 9.5
+omni_attenuation = 0.9
+
+[node name="BasementHallBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.85, -1.5)
+light_color = Color(0.96, 0.82, 0.58, 1)
+light_energy = 1.3
+omni_range = 10.5
+omni_attenuation = 0.9
+
+[node name="KitchenBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 2.5, -4.5)
+light_color = Color(1, 0.9, 0.72, 1)
+light_energy = 1.45
+omni_range = 9.5
+omni_attenuation = 0.9
+
+[node name="LivingBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 2.5, 4.8)
+light_color = Color(0.98, 0.86, 0.68, 1)
+light_energy = 1.4
+omni_range = 9.5
+omni_attenuation = 0.9
+
+[node name="FoyerBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.5, 3.5)
+light_color = Color(0.96, 0.82, 0.62, 1)
+light_energy = 1.35
+omni_range = 10.5
+omni_attenuation = 0.9
+
+[node name="UpperHallBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 6.1, -2)
+light_color = Color(0.94, 0.86, 0.72, 1)
+light_energy = 1.35
+omni_range = 11.0
+omni_attenuation = 0.9
+
+[node name="AtticBulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 9.45, 0.5)
+light_color = Color(0.98, 0.82, 0.58, 1)
+light_energy = 1.4
+omni_range = 13.0
+omni_attenuation = 0.9
+
+[node name="ColdRoomBulb" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, -6.5, -0.55, 4.8)
+light_color = Color(0.75, 0.88, 1, 1)
+light_energy = 1.65
+spot_range = 9.5
+spot_attenuation = 0.85
+spot_angle = 78.0
+
+[node name="EastHallBulb" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 6.5, 3.1, -4.5)
+light_color = Color(0.94, 0.84, 0.66, 1)
+light_energy = 1.65
+spot_range = 9.5
+spot_attenuation = 0.85
+spot_angle = 78.0
+
+[node name="PatioBulb" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 15.5, 3.35, -1.5)
+light_color = Color(0.75, 0.82, 0.95, 1)
+light_energy = 1.8
+spot_range = 10.5
+spot_attenuation = 0.85
+spot_angle = 82.0
+
+[node name="UpperCamBulb" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, -7, 6.75, 5)
+light_color = Color(0.9, 0.88, 0.75, 1)
+light_energy = 1.65
+spot_range = 9.5
+spot_attenuation = 0.85
+spot_angle = 78.0
+
+[node name="UpperDuctBulb" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, -7, 6.75, -5)
+light_color = Color(0.92, 0.82, 0.64, 1)
+light_energy = 1.65
+spot_range = 9.5
+spot_attenuation = 0.85
+spot_angle = 78.0
+
+[node name="BathBulb" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 6.8, 6.75, 5.8)
+light_color = Color(0.82, 0.92, 0.96, 1)
+light_energy = 1.65
+spot_range = 9.5
+spot_attenuation = 0.85
+spot_angle = 78.0
+
+[node name="HouseDetails" type="Node3D" parent="."]
+script = ExtResource("27_m45bt")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("28_7pjub")
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Padre" parent="Enemies" instance=ExtResource("29_hedaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, -6)
+patrol_points = PackedVector3Array(4.2, 0, -6, 0.6, 0, -5.6, 1.9, 0, 1.6, 5.2, 0, 3.6, 6.4, 0, -3.4, 4.6, -3.4, 4, 4, -3.4, 1.5, -6, -3.4, -1.4, -1.8, -3.4, -0.2, 8.4, -3.4, 2, 4, 0, -4.6, -7.1, 0, 3.9, -7.4, 0, -2.4, -1.8, 0, -4.5)
+check_hiding_spots = true
+is_basement_inspector = true
+
+[node name="Madre" parent="Enemies" instance=ExtResource("29_hedaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 0, 3.9)
+display_name = "Madre"
+enemy_role = "mother"
+patrol_points = PackedVector3Array(-7.1, 0, 3.9, -6.4, 0, -2.6, -6.2, 0, -6.4, -1.6, 0, -4.4, 2, 0, -4.6, 0.4, 0, 5.4, -1.6, 3.6, -5.4, -2.1, 3.6, -1, -2.1, 3.6, 2.2, 0.6, 3.6, 5.8, 4, 3.6, -2, 3.8, 3.6, -6.4, 0.2, 0, -5.8)
+patrol_speed = 1.2
+view_distance = 12.5
+hearing_sensitivity = 1.35
+check_hiding_spots = true
+
+[node name="Hijo" parent="Enemies" instance=ExtResource("29_hedaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 5.6)
+display_name = "Hijo"
+enemy_role = "son"
+patrol_points = PackedVector3Array(0.6, 0, 5.6, 4.6, 0, -0.6, 2, 0, -5.8, 0.6, 3.6, -5.8, 0.4, 3.6, 5.6, -2.1, 3.6, 2, -2.1, 3.6, -2.2, 3.6, 3.6, -5.2, 4.4, 3.6, -0.8)
+patrol_speed = 1.2
+view_distance = 11.5
+check_hiding_spots = true
+proactive_spot_checks = true
+
+[node name="Hija" parent="Enemies" instance=ExtResource("29_hedaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 3.6, 5.2)
+display_name = "Hija"
+enemy_role = "daughter"
+patrol_points = PackedVector3Array(1.6, 3.6, 5.2, 6.6, 3.6, 5.6, -5.8, 3.6, -5.2, -4.2, 3.6, -2.4, 0.4, 3.6, 5.8, 6.4, 3.6, -3.4, 7.4, 7.2, 3.6, 0, 7.2, 0.5)
+view_distance = 11.0
+hearing_sensitivity = 1.1
+check_hiding_spots = true
+proactive_spot_checks = true
+
+[node name="PerroBravo" parent="Enemies" instance=ExtResource("29_hedaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0, -1.6)
+display_name = "Perro Bravo"
+enemy_role = "dog"
+patrol_points = PackedVector3Array(15.2, 0, -1.6, 18.2, 0, 3.8, 13.4, 0, 4.6, 18, 0, -4.6, 12.6, 0, -3.5, 8.6, 0, -4.4, 6.2, 0, -1.4, 4.2, 0, 3.4, 2.2, 0, 6.4, 4.6, 0, -5.6)
+patrol_speed = 1.5
+investigate_speed = 2.1
+chase_speed = 3.3
+view_distance = 10.5
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="Pickup_BoltCutters" parent="Items" instance=ExtResource("30_b06h5")]
+transform = Transform3D(0.939373, 0, 0.342898, 0, 1, 0, -0.342898, 0, 0.939373, 2.6, -3.4, 5.8)
+
+[node name="Pickup_Keys" parent="Items" instance=ExtResource("30_b06h5")]
+transform = Transform3D(0.877583, 0, -0.479426, 0, 1, 0, 0.479426, 0, 0.877583, 6.4, 0, 7.2)
+item_kind = "keys"
+
+[node name="Pickup_Fuse" parent="Items" instance=ExtResource("30_b06h5")]
+transform = Transform3D(0.62161, 0, 0.783327, 0, 1, 0, -0.783327, 0, 0.62161, 7.8, 3.6, 6.2)
+item_kind = "fuse"
+
+[node name="Pickup_Crowbar" parent="Items" instance=ExtResource("30_b06h5")]
+transform = Transform3D(0.315322, 0, 0.948985, 0, 1, 0, -0.948985, 0, 0.315322, -4.6, 7.2, 4.4)
+item_kind = "crowbar"
+
+[node name="GameEndScreen" parent="." instance=ExtResource("31_d6744")]

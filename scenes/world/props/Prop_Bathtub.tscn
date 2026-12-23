@@ -1,0 +1,64 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_porcelain_dirty.tres" id="1_porcelain"]
+[ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="2_metal"]
+
+[node name="Prop_Bathtub" type="Node3D"]
+
+[node name="TubCSG" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Outer" type="CSGBox3D" parent="TubCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+size = Vector3(1.06, 0.68, 2.2)
+material = ExtResource("1_porcelain")
+
+[node name="InnerCut" type="CSGBox3D" parent="TubCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+operation = 2
+size = Vector3(0.84, 0.6, 1.94)
+
+[node name="FaucetPost" type="CSGCylinder3D" parent="TubCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, -1.0)
+radius = 0.03
+height = 0.24
+sides = 10
+material = ExtResource("2_metal")
+
+[node name="FaucetSpout" type="CSGBox3D" parent="TubCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.88)
+size = Vector3(0.05, 0.04, 0.24)
+material = ExtResource("2_metal")
+
+[node name="Drain" type="CSGCylinder3D" parent="TubCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -0.78)
+radius = 0.055
+height = 0.02
+sides = 12
+material = ExtResource("2_metal")
+
+[node name="Sink" type="CSGCombiner3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
+use_collision = true
+
+[node name="Pedestal" type="CSGCylinder3D" parent="Sink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+radius = 0.12
+height = 0.84
+sides = 12
+material = ExtResource("1_porcelain")
+
+[node name="BasinOuter" type="CSGBox3D" parent="Sink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+size = Vector3(0.62, 0.2, 0.56)
+material = ExtResource("1_porcelain")
+
+[node name="BasinCut" type="CSGBox3D" parent="Sink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, 0)
+operation = 2
+size = Vector3(0.46, 0.18, 0.38)
+
+[node name="MirrorFrame" type="CSGBox3D" parent="Sink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.55, 0)
+size = Vector3(0.06, 0.88, 0.68)
+material = ExtResource("2_metal")

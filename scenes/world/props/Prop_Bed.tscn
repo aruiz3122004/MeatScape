@@ -1,0 +1,113 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="1_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_porcelain_dirty.tres" id="2_sheet"]
+[ext_resource type="Material" path="res://assets/materials/mat_fabric_dark.tres" id="3_blanket"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_drape_foot"]
+size = Vector3(0.03, 0.11, 1.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_drape_side"]
+size = Vector3(1.75, 0.12, 0.03)
+
+[node name="Prop_Bed" type="Node3D"]
+
+[node name="BedCSG" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Headboard" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.04, 0.72, 0)
+size = Vector3(0.09, 1.44, 1.5)
+material = ExtResource("1_wood")
+
+[node name="PostFL" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.04, 0.44, -0.7)
+size = Vector3(0.1, 0.88, 0.1)
+material = ExtResource("1_wood")
+
+[node name="PostFR" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.04, 0.44, 0.7)
+size = Vector3(0.1, 0.88, 0.1)
+material = ExtResource("1_wood")
+
+[node name="PostBL" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.04, 0.44, -0.7)
+size = Vector3(0.1, 0.88, 0.1)
+material = ExtResource("1_wood")
+
+[node name="PostBR" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.04, 0.44, 0.7)
+size = Vector3(0.1, 0.88, 0.1)
+material = ExtResource("1_wood")
+
+[node name="FootboardPanel" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.04, 0.64, 0)
+size = Vector3(0.07, 0.4, 1.34)
+material = ExtResource("1_wood")
+
+[node name="RailL" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, -0.7)
+size = Vector3(2.04, 0.12, 0.07)
+material = ExtResource("1_wood")
+
+[node name="RailR" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0.7)
+size = Vector3(2.04, 0.12, 0.07)
+material = ExtResource("1_wood")
+
+[node name="Slat1" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.44, 0)
+size = Vector3(0.14, 0.03, 1.38)
+material = ExtResource("1_wood")
+
+[node name="Slat2" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.44, 0)
+size = Vector3(0.14, 0.03, 1.38)
+material = ExtResource("1_wood")
+
+[node name="Slat3" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.44, 0)
+size = Vector3(0.14, 0.03, 1.38)
+material = ExtResource("1_wood")
+
+[node name="Slat4" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.44, 0)
+size = Vector3(0.14, 0.03, 1.38)
+material = ExtResource("1_wood")
+
+[node name="Mattress" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+size = Vector3(1.98, 0.2, 1.36)
+material = ExtResource("2_sheet")
+
+[node name="Blanket" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.64, 0)
+size = Vector3(1.52, 0.16, 1.42)
+material = ExtResource("3_blanket")
+
+[node name="Pillow1" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.72, -0.3)
+size = Vector3(0.42, 0.12, 0.52)
+material = ExtResource("2_sheet")
+
+[node name="Pillow2" type="CSGBox3D" parent="BedCSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.72, 0.3)
+size = Vector3(0.42, 0.12, 0.52)
+material = ExtResource("2_sheet")
+
+[node name="BlanketDrape" type="Node3D" parent="."]
+
+[node name="DrapeFoot" type="MeshInstance3D" parent="BlanketDrape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.07, 0.39, 0)
+material_override = ExtResource("3_blanket")
+mesh = SubResource("BoxMesh_drape_foot")
+
+[node name="DrapeSideL" type="MeshInstance3D" parent="BlanketDrape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.38, -0.73)
+material_override = ExtResource("3_blanket")
+mesh = SubResource("BoxMesh_drape_side")
+
+[node name="DrapeSideR" type="MeshInstance3D" parent="BlanketDrape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.38, 0.73)
+material_override = ExtResource("3_blanket")
+mesh = SubResource("BoxMesh_drape_side")

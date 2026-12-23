@@ -1,0 +1,121 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/CameraSystem.gd" id="1_camsys_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
+bg_color = Color(0.02, 0.03, 0.02, 0.78)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.5, 0.34, 0.55)
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[node name="CameraSystem" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_camsys_script")
+
+[node name="SubViewport" type="SubViewport" parent="."]
+size = Vector2i(640, 360)
+render_target_update_mode = 0
+
+[node name="FeedCamera" type="Camera3D" parent="SubViewport"]
+current = true
+fov = 68.0
+near = 0.08
+far = 150.0
+
+[node name="PanelRoot" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="PanelRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.02, 1)
+
+[node name="FeedRect" type="TextureRect" parent="PanelRoot"]
+modulate = Color(0.78, 0.92, 0.8, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="StaticRect" type="ColorRect" parent="PanelRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.15, 0.22, 0.16, 0.09)
+
+[node name="TopBar" type="HBoxContainer" parent="PanelRoot"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = 58.0
+grow_horizontal = 2
+theme_override_constants/separation = 20
+
+[node name="RecLabel" type="Label" parent="PanelRoot/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 20
+text = "● REC"
+
+[node name="CamTitleLabel" type="Label" parent="PanelRoot/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 20
+text = "CAM-01  —  SÓTANO"
+
+[node name="TimestampLabel" type="Label" parent="PanelRoot/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 20
+text = "22:00  [NOCHE]"
+horizontal_alignment = 2
+
+[node name="BottomBar" type="PanelContainer" parent="PanelRoot"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -58.0
+offset_right = -20.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
+
+[node name="ControlsLabel" type="Label" parent="PanelRoot/BottomBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.94, 0.82, 1)
+theme_override_font_sizes/font_size = 15
+text = "[A / ←] Anterior   |   [D / →] Siguiente   |   [E / ESC] Salir"
+horizontal_alignment = 1
+vertical_alignment = 1

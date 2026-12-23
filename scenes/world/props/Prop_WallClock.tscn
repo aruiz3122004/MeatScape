@@ -1,0 +1,55 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/WallClock.gd" id="1_clock_script"]
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="2_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_porcelain_dirty.tres" id="3_dial"]
+[ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="4_hand"]
+
+[node name="Prop_WallClock" type="Node3D"]
+script = ExtResource("1_clock_script")
+
+[node name="Frame" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+radius = 0.34
+height = 0.08
+sides = 20
+material = ExtResource("2_wood")
+
+[node name="Dial" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.042)
+radius = 0.28
+height = 0.015
+sides = 20
+material = ExtResource("3_dial")
+
+[node name="HourPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.056)
+
+[node name="HourHand" type="CSGBox3D" parent="HourPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+size = Vector3(0.025, 0.16, 0.012)
+material = ExtResource("4_hand")
+
+[node name="MinutePivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.064)
+
+[node name="MinuteHand" type="CSGBox3D" parent="MinutePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.115, 0)
+size = Vector3(0.016, 0.23, 0.01)
+material = ExtResource("4_hand")
+
+[node name="CenterPin" type="CSGSphere3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.07)
+radius = 0.022
+radial_segments = 8
+rings = 6
+material = ExtResource("4_hand")
+
+[node name="TimeLabel3D" type="Label3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -0.44, -0.06)
+modulate = Color(0.95, 0.88, 0.7, 1)
+outline_modulate = Color(0, 0, 0, 0.9)
+text = "22:00"
+font_size = 30
+outline_size = 6
+pixel_size = 0.0036

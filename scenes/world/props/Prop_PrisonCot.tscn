@@ -1,0 +1,50 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_wood_old.tres" id="1_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_porcelain_dirty.tres" id="2_sheet"]
+[ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="3_metal"]
+[ext_resource type="Material" path="res://assets/materials/mat_fabric_dark.tres" id="4_blanket"]
+
+[node name="Prop_PrisonCot" type="Node3D"]
+
+[node name="CSG" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="PalletBase" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+size = Vector3(1.15, 0.12, 2.05)
+material = ExtResource("1_wood")
+
+[node name="Mattress" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+size = Vector3(1.02, 0.14, 1.92)
+material = ExtResource("2_sheet")
+
+[node name="Blanket" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.34)
+size = Vector3(1.05, 0.08, 1.15)
+material = ExtResource("4_blanket")
+
+[node name="Pillow" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.72)
+size = Vector3(0.58, 0.1, 0.34)
+material = ExtResource("2_sheet")
+
+[node name="TinCup" type="CSGCylinder3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.06, -0.55)
+radius = 0.055
+height = 0.12
+sides = 10
+material = ExtResource("3_metal")
+
+[node name="WallBracket" type="CSGBox3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.9, -1.05)
+size = Vector3(0.18, 0.18, 0.08)
+material = ExtResource("3_metal")
+
+[node name="WallChain" type="CSGCylinder3D" parent="CSG"]
+transform = Transform3D(1, 0, 0, 0, 0.866, 0.5, 0, -0.5, 0.866, -0.55, 0.56, -0.82)
+radius = 0.018
+height = 0.78
+sides = 8
+material = ExtResource("3_metal")
