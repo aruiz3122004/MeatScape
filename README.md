@@ -138,13 +138,26 @@ Si eliminas a toda la familia (5 miembros) y a los 4 zombis revividos, **Drosé*
 </details>
 
 <details>
-<summary><h2>⬇️ Descargar y Jugar (Release V1.0)</h2></summary>
+<summary><h2>⬇️ Descargar y Jugar (Release V1.0 — Windows y macOS)</h2></summary>
 
 1. Ve a la pestaña de **[Releases](../../releases/tag/V1.0)** de este repositorio.
-2. Descarga el archivo **`MeatScape.exe`** incluido en la release **`V1.0`**.
-3. Ejecútalo directamente — **no requiere instalación ni archivos extra** (el `.pck` va incrustado en el ejecutable).
+2. Descarga el paquete correspondiente a tu sistema operativo:
+   - **Windows 10/11 (64-bit):** **`MeatScape-V1.0-Windows.zip`** (contiene `MeatScape.exe` con icono de Drosé, metadatos PE y `MeatScape.exe.manifest`). Descomprime y ejecuta `MeatScape.exe`.
+   - **macOS (Universal — Intel y Apple Silicon):** **`MeatScape-V1.0-macOS.zip`**. Descomprime para obtener `MeatScape.app`.
+3. **Verificación de integridad:** Puedes comprobar el hash SHA-256 de cada archivo con `SHA256SUMS.txt` incluido en la release.
 
-> **Requisitos recomendados:** Windows 10/11 (64-bit) con soporte para OpenGL 3.3 (`gl_compatibility`).
+<details>
+<summary><h3>🛡️ ¿Por qué aparece aviso de "archivo no reconocido" en Windows o macOS?</h3></summary>
+
+- **Windows (SmartScreen / Navegador):** Aunque el juego incluye icono oficial, metadatos de aplicación (`ProductName`, `FileDescription`, `Copyright`) y manifiesto XML (`requestedExecutionLevel asInvoker`), los navegadores y Windows SmartScreen muestran advertencias en ejecutables indie que **no están firmados con un certificado de firma de código de pago (OV/EV)**. Se empaqueta en `.zip` y se adjunta `SHA256SUMS.txt` para facilitar la descarga segura y verificación.
+  - Si aparece SmartScreen: haz clic en **"Más información"** → **"Ejecutar de todas formas"**.
+- **macOS (Gatekeeper):** Al exportarse desde Windows sin certificado de Apple Developer ID/notarización, macOS puede bloquear la primera apertura.
+  - Opción 1: **Clic derecho** sobre `MeatScape.app` → **Abrir** → **Abrir**.
+  - Opción 2 (Terminal): `xattr -cr /ruta/a/MeatScape.app`
+
+</details>
+
+> **Requisitos recomendados:** Windows 10/11 (64-bit) o macOS 10.12+ (Intel) / 11.0+ (Apple Silicon) con soporte para OpenGL 3.3 (`gl_compatibility`).
 
 </details>
 
