@@ -234,9 +234,21 @@ var _cam_monitor_index: int = 0
 var _cam_monitor_timer: float = 0.0
 var _cam_spot_timer: float = 0.0
 var _cam_monitor_active: bool = false
+var _father_phase: int = 0
 const FATHER_CAM_POS: Vector3 = Vector3(-7.6, 3.6, 6.2)
 const FATHER_CAM_LOOK: Vector3 = Vector3(-8.2, 3.6, 7.2)
 const FATHER_CAM_CYCLE_SEC: float = 5.5
+const FATHER_RESPAWN_POINTS: Array[Vector3] = [
+	Vector3(4.2, 0.0, -6.0),
+	Vector3(-4.2, 0.0, -4.5),
+	Vector3(-6.4, 0.0, 4.8),
+	Vector3(5.2, 0.0, 3.6),
+	Vector3(4.6, -3.4, 4.0),
+	Vector3(4.0, 3.6, -2.0),
+	Vector3(0.6, 3.6, 5.8),
+	Vector3(0.0, 7.2, 0.5),
+]
+const MASTER_KEY_PICKUP_SCENE: PackedScene = preload("res://scenes/world/props/Prop_KeyItemPickup.tscn")
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -313,14 +325,11 @@ func _apply_role_behavior_rules() -> void:
 			max_patrol_x = 19.8
 			zone_radius = 10.5
 		"father":
-			# ONLY member who patrols the ENTIRE house (arrives after first kill) — tougher boss!
-			max_hp = 6
-			hp = 6
-			patrol_speed = 1.45
-			investigate_speed = 2.2
-			chase_speed = 3.45
-			search_speed = 2.35
-			view_distance = 15.0
+			# Boss with 9 lives (3 phases x 3 hits); drops the Master Key on death
+			max_hp = 9
+			hp = 9
+			_father_phase = 0
+			_apply_father_phase_stats()
 			min_patrol_y = -10.0
 			max_patrol_y = 20.0
 			min_patrol_x = -100.0
@@ -1007,7 +1016,11 @@ func _enter_patrol() -> void:
 	_cancel_inspection()
 	_close_current_spot_if_empty()
 	if enemy_role == "father" and _father_has_done_sweep and is_alive():
-		enter_camera_monitoring()
+		var cin: Node = get_tree().get_first_node_in_group("ingame_cinematics")
+		if cin != null and cin.has_method("play_father_to_cameras"):
+			cin.call("play_father_to_cameras", self)
+		else:
+			enter_camera_monitoring()
 		return
 	state = State.PATROL
 	_patrol_waiting = false
@@ -2047,10 +2060,23 @@ func take_damage(amount: int, attacker_pos: Vector3) -> void:
 		_begin_death(attacker_pos)
 		return
 
+	# Father boss mechanic: every 3 hits (hp == 6 and hp == 3), vanish in black smoke,
+	# reappear at a random spot in the house faster & more aggressive, and hunt the player first!
+	if enemy_role == "father" and (hp == 6 or hp == 3):
+		var next_phase: int = 1 if hp == 6 else 2
+		if next_phase > _father_phase:
+			_father_phase = next_phase
+			_apply_father_phase_stats()
+			var broke_m: bool = GameManager.break_machete()
+			_trigger_father_phase_vanish()
+			if broke_m:
+				GameManager.show_message("¡Tu machete se rompió! Busca otro colgado al fondo del cuarto secreto.", 5.5)
+			return
+
 	# Hit-react stagger animation: 2.0s wounded/stunned (1.25s for tougher Father) — no hit-count text shown
 	if enemy_role == "father" and state == State.MONITORING_CAMERAS:
 		_exit_camera_monitoring()
-	_hit_anim_timer = 1.25 if enemy_role == "father" else 2.0
+	_hit_anim_timer = 1.05 if enemy_role == "father" else 2.0
 	_cohesion_active = false
 	_cancel_inspection()
 	_face_point_instant(attacker_pos)
@@ -2058,6 +2084,72 @@ func take_damage(amount: int, attacker_pos: Vector3) -> void:
 	_awareness = 1.0
 	_time_since_seen = 0.0
 	_enter_chase(true)
+
+func _apply_father_phase_stats() -> void:
+	match _father_phase:
+		0:
+			patrol_speed = 1.45
+			investigate_speed = 2.2
+			chase_speed = 3.45
+			search_speed = 2.35
+			view_distance = 15.0
+			awareness_fill_time = 0.4
+			lose_sight_time = 4.0
+		1:
+			patrol_speed = 1.80
+			investigate_speed = 2.65
+			chase_speed = 3.95
+			search_speed = 2.80
+			view_distance = 17.5
+			awareness_fill_time = 0.28
+			lose_sight_time = 5.2
+		_:
+			patrol_speed = 2.15
+			investigate_speed = 3.10
+			chase_speed = 4.45
+			search_speed = 3.25
+			view_distance = 20.0
+			awareness_fill_time = 0.18
+			lose_sight_time = 6.5
+
+func _pick_random_father_respawn() -> Vector3:
+	var candidates: Array[Vector3] = []
+	for pt: Vector3 in FATHER_RESPAWN_POINTS:
+		if pt.distance_to(global_position) > 4.5:
+			candidates.append(pt)
+	if candidates.is_empty():
+		return FATHER_RESPAWN_POINTS[0]
+	return candidates[randi() % candidates.size()]
+
+func begin_post_respawn_hunt() -> void:
+	_father_has_done_sweep = true
+	_father_sweep_index = -1
+	_cohesion_active = false
+	_cancel_inspection()
+	var p: Node3D = get_tree().get_first_node_in_group("player") as Node3D
+	if p != null:
+		_last_known_pos = p.global_position
+		_awareness = 1.0
+		_time_since_seen = 0.0
+		_enter_chase(true)
+	else:
+		_enter_patrol()
+
+func _trigger_father_phase_vanish() -> void:
+	if state == State.MONITORING_CAMERAS:
+		_exit_camera_monitoring()
+	_cohesion_active = false
+	_cancel_inspection()
+	_father_has_done_sweep = true
+	_father_sweep_index = -1
+	velocity = Vector3.ZERO
+	var dest: Vector3 = _pick_random_father_respawn()
+	var cin: Node = get_tree().get_first_node_in_group("ingame_cinematics")
+	if cin != null and cin.has_method("play_father_vanish_and_reappear"):
+		cin.call("play_father_vanish_and_reappear", self, dest)
+	else:
+		global_position = dest
+		begin_post_respawn_hunt()
 
 func _set_hit_flash(active: bool) -> void:
 	if visual == null:
@@ -2129,7 +2221,28 @@ func _begin_death(attacker_pos: Vector3) -> void:
 		_death_tween.parallel().tween_property(visual, "position:y", drop_y, 0.48).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		_death_tween.tween_callback(_set_hit_flash.bind(false))
 
+	if enemy_role == "father":
+		GameManager.break_machete()
+		_drop_master_key()
 	GameManager.register_enemy_killed(enemy_role, display_name)
+
+func _drop_master_key() -> void:
+	if GameManager.was_item_collected("keys"):
+		return
+	var house: Node = get_tree().current_scene
+	if house == null:
+		return
+	var key_drop: KeyItemPickup = MASTER_KEY_PICKUP_SCENE.instantiate() as KeyItemPickup
+	if key_drop == null:
+		return
+	key_drop.name = "Pickup_MasterKeyDrop"
+	key_drop.item_kind = "keys"
+	var items_parent: Node = house.get_node_or_null("Items")
+	if items_parent == null:
+		items_parent = house
+	items_parent.add_child(key_drop)
+	key_drop.global_position = global_position + Vector3(0.0, 0.12, 0.0)
+	GameManager.show_message("¡El Padre ha caído! Dejó caer la Llave Maestra.", 5.5)
 
 func _on_family_member_killed(killed_role: String, _killed_name: String, total_kills: int) -> void:
 	if _is_dead or not _game_active:

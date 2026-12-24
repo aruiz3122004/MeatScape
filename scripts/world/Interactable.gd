@@ -18,7 +18,11 @@ var _tv_on: bool = false
 var _closed_rot_y: float = 0.0
 var _closed_pos: Vector3 = Vector3.ZERO
 var _target_node: Node3D = null
+var _secret_boards: Node3D = null
+var _secret_boards_removed: bool = false
 var silent_pickup: bool = false
+
+const SECRET_WALL_HOLD_SECONDS: float = 7.0
 
 func _ready() -> void:
 	add_to_group("interactable")
@@ -31,6 +35,78 @@ func _ready() -> void:
 	if _target_node != null:
 		_closed_rot_y = _target_node.rotation.y
 		_closed_pos = _target_node.position
+	if interaction_type == "secret_wall":
+		call_deferred("_build_secret_wall_boards")
+
+func _build_secret_wall_boards() -> void:
+	if _target_node == null or _target_node.get_node_or_null("SecretWallBoards") != null:
+		return
+	_secret_boards = Node3D.new()
+	_secret_boards.name = "SecretWallBoards"
+	_target_node.add_child(_secret_boards)
+
+	var plank_mat: StandardMaterial3D = StandardMaterial3D.new()
+	plank_mat.albedo_color = Color(0.32, 0.21, 0.12, 1.0)
+	plank_mat.roughness = 0.94
+
+	var plank_alt_mat: StandardMaterial3D = StandardMaterial3D.new()
+	plank_alt_mat.albedo_color = Color(0.26, 0.17, 0.10, 1.0)
+	plank_alt_mat.roughness = 0.96
+
+	var nail_mat: StandardMaterial3D = StandardMaterial3D.new()
+	nail_mat.albedo_color = Color(0.16, 0.14, 0.13, 1.0)
+	nail_mat.metallic = 0.78
+	nail_mat.roughness = 0.55
+
+	# Nailed wooden planks across both faces so it clearly reads as boarded shut
+	var plank_specs: Array[Dictionary] = [
+		{ "y": 1.82, "z": 0.0, "len": 1.98, "tilt": 4.5, "alt": false },
+		{ "y": 1.24, "z": 0.0, "len": 2.02, "tilt": -6.0, "alt": true },
+		{ "y": 0.68, "z": 0.0, "len": 1.96, "tilt": 3.0, "alt": false },
+		{ "y": 1.26, "z": 0.0, "len": 2.18, "tilt": 36.0, "alt": true },
+	]
+	for face_sign: float in [1.0, -1.0]:
+		var fx: float = face_sign * 0.175
+		for spec: Dictionary in plank_specs:
+			var board: MeshInstance3D = MeshInstance3D.new()
+			var bm: BoxMesh = BoxMesh.new()
+			bm.size = Vector3(0.055, 0.165, float(spec["len"]))
+			board.mesh = bm
+			board.material_override = plank_alt_mat if bool(spec["alt"]) else plank_mat
+			board.position = Vector3(fx, float(spec["y"]), float(spec["z"]))
+			board.rotation_degrees = Vector3(float(spec["tilt"]), 0.0, 0.0)
+			_secret_boards.add_child(board)
+
+			# Rusty nail heads at both ends of each plank
+			for nz: float in [-0.78, 0.78]:
+				var nail: MeshInstance3D = MeshInstance3D.new()
+				var nm: CylinderMesh = CylinderMesh.new()
+				nm.top_radius = 0.018
+				nm.bottom_radius = 0.018
+				nm.height = 0.025
+				nail.mesh = nm
+				nail.material_override = nail_mat
+				nail.position = Vector3(face_sign * 0.032, 0.0, nz)
+				nail.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+				board.add_child(nail)
+
+func _remove_secret_boards() -> void:
+	_secret_boards_removed = true
+	if _secret_boards != null and is_instance_valid(_secret_boards):
+		_secret_boards.visible = false
+
+func get_hold_duration() -> float:
+	if interaction_type == "secret_wall" and not _is_open and not _secret_boards_removed and GameManager.has_item("crowbar"):
+		return SECRET_WALL_HOLD_SECONDS
+	return 0.0
+
+func requires_hold_interact() -> bool:
+	return get_hold_duration() > 0.0
+
+func complete_hold_interact(_player: Node3D) -> void:
+	if interaction_type == "secret_wall":
+		_remove_secret_boards()
+		_handle_secret_wall()
 
 func is_open_state() -> bool:
 	return _is_open
@@ -50,6 +126,7 @@ func force_open() -> void:
 func force_open_secret_wall() -> void:
 	if _is_open or interaction_type != "secret_wall":
 		return
+	_remove_secret_boards()
 	_is_open = true
 	if _target_node != null:
 		var target_pos: Vector3 = _closed_pos + slide_offset
@@ -77,9 +154,11 @@ func get_prompt() -> String:
 		"secret_wall":
 			if _is_open:
 				return "[ESPACIO] Cerrar pasadizo secreto"
+			if _secret_boards_removed:
+				return "[ESPACIO] Abrir pasadizo secreto"
 			if GameManager.has_item("crowbar"):
-				return "[ESPACIO] Hacer palanca en la estantería"
-			return "[ESPACIO] Inspeccionar estantería sospechosa"
+				return "[Mantén ESPACIO] Quitar las tablas con la palanca (7s)"
+			return "[ESPACIO] Asegurado con tablas (Necesitas una palanca)"
 		"pickup":
 			return prompt_text
 		"ritual_candle":
@@ -219,20 +298,25 @@ func _handle_tv_news() -> void:
 		GameManager.show_message("Apagaste el televisor.", 2.0)
 
 func _handle_secret_wall() -> void:
-	if not _is_open and not GameManager.has_item("crowbar"):
-		GameManager.show_message("La estantería está encajada al muro. Necesitarás una palanca (Palanca).", 3.5)
+	if not _is_open and not GameManager.has_item("crowbar") and not _secret_boards_removed:
+		GameManager.show_message("Está asegurado con tablas. Ve a buscar una palanca.", 3.5)
 		return
+	if not _is_open and not _secret_boards_removed:
+		_remove_secret_boards()
 	_is_open = not _is_open
 	if _target_node != null:
 		var target_pos: Vector3 = _closed_pos + (slide_offset if _is_open else Vector3.ZERO)
 		var tween: Tween = create_tween()
 		tween.tween_property(_target_node, "position", target_pos, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	GameManager.emit_noise(global_position, 5.0, "secret_wall")
+	GameManager.emit_noise(global_position, 6.5, "secret_wall")
 	if _is_open:
 		GameManager.notify_secret_room_opened()
-		GameManager.show_message("¡Una pared falsa! Detrás hay una cámara fría oculta...", 4.5)
+		GameManager.show_message("¡Arrancaste las tablas! Detrás hay una cámara fría oculta...", 4.5)
 
 func _handle_pickup() -> void:
+	if item_id == "machete" and GameManager.has_item("machete"):
+		GameManager.show_message("Ya llevas un machete equipado.", 2.5)
+		return
 	if not item_id.is_empty():
 		GameManager.add_item(item_id)
 		if not silent_pickup:

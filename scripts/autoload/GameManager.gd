@@ -26,6 +26,25 @@ signal fullscreen_changed(is_full: bool)
 signal machete_picked_up()
 signal father_camera_changed(cam_id: String, room_name: String, active: bool)
 signal secret_room_opened()
+signal controls_changed()
+
+const CONTROLS_CONFIG_PATH: String = "user://controls.cfg"
+const REMAPPABLE_ACTIONS: Array[Dictionary] = [
+	{ "action": "move_forward", "label": "Avanzar" },
+	{ "action": "move_back", "label": "Retroceder" },
+	{ "action": "move_left", "label": "Izquierda" },
+	{ "action": "move_right", "label": "Derecha" },
+	{ "action": "sprint", "label": "Correr" },
+	{ "action": "crouch", "label": "Agacharse" },
+	{ "action": "interact", "label": "Interactuar / Abrir" },
+	{ "action": "attack", "label": "Atacar" },
+	{ "action": "flashlight", "label": "Linterna" },
+	{ "action": "toggle_inventory", "label": "Inventario" },
+	{ "action": "toggle_notes", "label": "Notas" },
+	{ "action": "pause_game", "label": "Pausa" },
+	{ "action": "camera_prev", "label": "Cámara anterior" },
+	{ "action": "camera_next", "label": "Cámara siguiente" },
+]
 
 @export var game_minutes_per_real_second: float = 1.0
 
@@ -79,6 +98,7 @@ var inventory: Dictionary = {
 	"crowbar": false,
 	"knife": false,
 	"machete": false,
+	"shovel": false,
 	"ritual_book": false
 }
 
@@ -217,6 +237,7 @@ func reset_for_new_game() -> void:
 		"crowbar": false,
 		"knife": false,
 		"machete": false,
+		"shovel": false,
 		"ritual_book": false
 	}
 	collected_notes.clear()
@@ -348,7 +369,7 @@ func get_remaining_locks_text() -> String:
 	if bool(front_door_locks.get("padlock", false)):
 		missing.append("Candado (Cortacadenas)")
 	if bool(front_door_locks.get("key_lock", false)):
-		missing.append("Cerradura (Llave)")
+		missing.append("Cerradura (Llave Maestra — la tiene el Padre)" if not killed_enemies.has("father") and not has_item("keys") else "Cerradura (Llave Maestra)")
 	if bool(front_door_locks.get("electrical_panel", false)):
 		if drose_electrical_destroyed:
 			if has_item("spare_fuse"):
@@ -420,10 +441,19 @@ func play_dialogue_sound(pitch_scale: float = 1.0, syllables: int = 5) -> void:
 		)
 		_dialogue_tween.tween_interval(0.075)
 
+func break_machete() -> bool:
+	if not has_item("machete"):
+		return false
+	inventory["machete"] = false
+	inventory_changed.emit(inventory)
+	return true
+
 func has_melee_weapon() -> bool:
-	return has_item("machete") or has_item("knife")
+	return has_item("shovel") or has_item("machete") or has_item("knife")
 
 func get_equipped_weapon() -> String:
+	if has_item("shovel"):
+		return "shovel"
 	if has_item("machete"):
 		return "machete"
 	if has_item("knife"):
@@ -487,13 +517,19 @@ func is_enemy_killed(role: String) -> bool:
 	return killed_enemies.has(role)
 
 func _ensure_input_map() -> void:
-	var bindings: Dictionary = {
+	_apply_default_input_map()
+	load_saved_controls()
+
+func _apply_default_input_map() -> void:
+	var key_bindings: Dictionary = {
 		"move_forward": [KEY_W],
 		"move_back": [KEY_S],
 		"move_left": [KEY_A],
 		"move_right": [KEY_D],
 		"sprint": [KEY_SHIFT],
 		"crouch": [KEY_CTRL, KEY_C],
+		"interact": [KEY_SPACE],
+		"attack": [KEY_F],
 		"camera_next": [KEY_RIGHT, KEY_D],
 		"camera_prev": [KEY_LEFT, KEY_A],
 		"exit_ui": [KEY_ESCAPE, KEY_TAB],
@@ -504,40 +540,248 @@ func _ensure_input_map() -> void:
 		"toggle_fullscreen": [KEY_F11]
 	}
 
-	for action_name: String in bindings.keys():
+	var joy_buttons: Dictionary = {
+		"sprint": [JOY_BUTTON_LEFT_STICK],
+		"crouch": [JOY_BUTTON_B],
+		"interact": [JOY_BUTTON_A],
+		"attack": [JOY_BUTTON_X],
+		"flashlight": [JOY_BUTTON_Y],
+		"toggle_inventory": [JOY_BUTTON_DPAD_UP],
+		"toggle_notes": [JOY_BUTTON_DPAD_DOWN],
+		"pause_game": [JOY_BUTTON_START],
+		"exit_ui": [JOY_BUTTON_BACK],
+		"camera_next": [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_RIGHT],
+		"camera_prev": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_DPAD_LEFT],
+	}
+
+	var joy_axes: Dictionary = {
+		"move_forward": [JOY_AXIS_LEFT_Y, -1.0],
+		"move_back": [JOY_AXIS_LEFT_Y, 1.0],
+		"move_left": [JOY_AXIS_LEFT_X, -1.0],
+		"move_right": [JOY_AXIS_LEFT_X, 1.0],
+		"attack": [JOY_AXIS_TRIGGER_RIGHT, 1.0],
+	}
+
+	for action_name: String in key_bindings.keys():
 		if not InputMap.has_action(action_name):
-			InputMap.add_action(action_name)
-		var existing_events: Array[InputEvent] = InputMap.action_get_events(action_name)
-		if existing_events.is_empty():
-			var key_codes: Array = bindings[action_name]
-			for key_code: Variant in key_codes:
-				var event: InputEventKey = InputEventKey.new()
-				event.physical_keycode = int(key_code) as Key
-				InputMap.action_add_event(action_name, event)
+			InputMap.add_action(action_name, 0.25)
+		InputMap.action_erase_events(action_name)
+		var key_codes: Array = key_bindings[action_name]
+		for key_code: Variant in key_codes:
+			var event: InputEventKey = InputEventKey.new()
+			event.physical_keycode = int(key_code) as Key
+			InputMap.action_add_event(action_name, event)
 
-	# Force remap: interact -> Spacebar
-	if not InputMap.has_action("interact"):
-		InputMap.add_action("interact")
-	InputMap.action_erase_events("interact")
-	var space_event: InputEventKey = InputEventKey.new()
-	space_event.physical_keycode = KEY_SPACE
-	InputMap.action_add_event("interact", space_event)
-
-	# Force remap: flashlight -> Right Mouse Button
 	if not InputMap.has_action("flashlight"):
-		InputMap.add_action("flashlight")
+		InputMap.add_action("flashlight", 0.25)
 	InputMap.action_erase_events("flashlight")
 	var rmb_event: InputEventMouseButton = InputEventMouseButton.new()
 	rmb_event.button_index = MOUSE_BUTTON_RIGHT
 	InputMap.action_add_event("flashlight", rmb_event)
 
-	# Melee attack -> Left Mouse Button + F key
-	if not InputMap.has_action("attack"):
-		InputMap.add_action("attack")
-	InputMap.action_erase_events("attack")
 	var lmb_event: InputEventMouseButton = InputEventMouseButton.new()
 	lmb_event.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("attack", lmb_event)
-	var f_event: InputEventKey = InputEventKey.new()
-	f_event.physical_keycode = KEY_F
-	InputMap.action_add_event("attack", f_event)
+
+	for action_name: String in joy_buttons.keys():
+		if not InputMap.has_action(action_name):
+			InputMap.add_action(action_name, 0.25)
+		var btns: Array = joy_buttons[action_name]
+		for b: Variant in btns:
+			var jbtn: InputEventJoypadButton = InputEventJoypadButton.new()
+			jbtn.button_index = int(b) as JoyButton
+			InputMap.action_add_event(action_name, jbtn)
+
+	for action_name: String in joy_axes.keys():
+		if not InputMap.has_action(action_name):
+			InputMap.add_action(action_name, 0.25)
+		var ax_pair: Array = joy_axes[action_name]
+		var jmot: InputEventJoypadMotion = InputEventJoypadMotion.new()
+		jmot.axis = int(ax_pair[0]) as JoyAxis
+		jmot.axis_value = float(ax_pair[1])
+		InputMap.action_add_event(action_name, jmot)
+
+func get_remappable_actions() -> Array[Dictionary]:
+	return REMAPPABLE_ACTIONS
+
+func is_joypad_event(ev: InputEvent) -> bool:
+	return ev is InputEventJoypadButton or ev is InputEventJoypadMotion
+
+func format_input_event(ev: InputEvent) -> String:
+	if ev is InputEventKey:
+		var k: InputEventKey = ev as InputEventKey
+		var code: Key = k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode
+		if code == KEY_SPACE:
+			return "ESPACIO"
+		if code == KEY_SHIFT:
+			return "SHIFT"
+		if code == KEY_CTRL:
+			return "CTRL"
+		if code == KEY_ESCAPE:
+			return "ESC"
+		if code == KEY_TAB:
+			return "TAB"
+		if code == KEY_LEFT:
+			return "←"
+		if code == KEY_RIGHT:
+			return "→"
+		if code == KEY_UP:
+			return "↑"
+		if code == KEY_DOWN:
+			return "↓"
+		return OS.get_keycode_string(code).to_upper()
+	if ev is InputEventMouseButton:
+		var mb: InputEventMouseButton = ev as InputEventMouseButton
+		match mb.button_index:
+			MOUSE_BUTTON_LEFT:
+				return "Clic Izq"
+			MOUSE_BUTTON_RIGHT:
+				return "Clic Der"
+			MOUSE_BUTTON_MIDDLE:
+				return "Clic Rueda"
+			_:
+				return "Ratón " + str(mb.button_index)
+	if ev is InputEventJoypadButton:
+		var jb: InputEventJoypadButton = ev as InputEventJoypadButton
+		match jb.button_index:
+			JOY_BUTTON_A:
+				return "✕ (X)"
+			JOY_BUTTON_B:
+				return "○ (Círculo)"
+			JOY_BUTTON_X:
+				return "□ (Cuadrado)"
+			JOY_BUTTON_Y:
+				return "△ (Triángulo)"
+			JOY_BUTTON_LEFT_SHOULDER:
+				return "L1"
+			JOY_BUTTON_RIGHT_SHOULDER:
+				return "R1"
+			JOY_BUTTON_LEFT_STICK:
+				return "L3"
+			JOY_BUTTON_RIGHT_STICK:
+				return "R3"
+			JOY_BUTTON_START:
+				return "Options"
+			JOY_BUTTON_BACK:
+				return "Share"
+			JOY_BUTTON_DPAD_UP:
+				return "D-Pad ↑"
+			JOY_BUTTON_DPAD_DOWN:
+				return "D-Pad ↓"
+			JOY_BUTTON_DPAD_LEFT:
+				return "D-Pad ←"
+			JOY_BUTTON_DPAD_RIGHT:
+				return "D-Pad →"
+			_:
+				return "Btn " + str(jb.button_index)
+	if ev is InputEventJoypadMotion:
+		var jm: InputEventJoypadMotion = ev as InputEventJoypadMotion
+		var sign_str: String = "+" if jm.axis_value >= 0.0 else "-"
+		match jm.axis:
+			JOY_AXIS_LEFT_Y:
+				return "Stick Izq ↑" if jm.axis_value < 0.0 else "Stick Izq ↓"
+			JOY_AXIS_LEFT_X:
+				return "Stick Izq ←" if jm.axis_value < 0.0 else "Stick Izq →"
+			JOY_AXIS_RIGHT_Y:
+				return "Stick Der ↑" if jm.axis_value < 0.0 else "Stick Der ↓"
+			JOY_AXIS_RIGHT_X:
+				return "Stick Der ←" if jm.axis_value < 0.0 else "Stick Der →"
+			JOY_AXIS_TRIGGER_LEFT:
+				return "L2"
+			JOY_AXIS_TRIGGER_RIGHT:
+				return "R2"
+			_:
+				return "Eje " + str(jm.axis) + sign_str
+	return "?"
+
+func get_action_binding_text(action_name: String, for_joypad: bool) -> String:
+	if not InputMap.has_action(action_name):
+		return "—"
+	var parts: Array[String] = []
+	for ev: InputEvent in InputMap.action_get_events(action_name):
+		if is_joypad_event(ev) == for_joypad:
+			var label: String = format_input_event(ev)
+			if not parts.has(label):
+				parts.append(label)
+	if parts.is_empty():
+		return "—"
+	return " / ".join(parts)
+
+func rebind_action(action_name: String, new_event: InputEvent, slot_is_joypad: bool) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name, 0.25)
+	var kept: Array[InputEvent] = []
+	for existing: InputEvent in InputMap.action_get_events(action_name):
+		if is_joypad_event(existing) != slot_is_joypad:
+			kept.append(existing)
+	InputMap.action_erase_events(action_name)
+	for ev: InputEvent in kept:
+		InputMap.action_add_event(action_name, ev)
+	InputMap.action_add_event(action_name, new_event)
+	save_controls()
+	controls_changed.emit()
+
+func reset_controls_to_default() -> void:
+	_apply_default_input_map()
+	if FileAccess.file_exists(CONTROLS_CONFIG_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CONTROLS_CONFIG_PATH))
+	controls_changed.emit()
+
+func save_controls() -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+	for entry: Dictionary in REMAPPABLE_ACTIONS:
+		var act: String = str(entry["action"])
+		var serialized: Array = []
+		if InputMap.has_action(act):
+			for ev: InputEvent in InputMap.action_get_events(act):
+				if ev is InputEventKey:
+					var k: InputEventKey = ev as InputEventKey
+					serialized.append({ "t": "key", "c": int(k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode) })
+				elif ev is InputEventMouseButton:
+					var mb: InputEventMouseButton = ev as InputEventMouseButton
+					serialized.append({ "t": "mb", "b": int(mb.button_index) })
+				elif ev is InputEventJoypadButton:
+					var jb: InputEventJoypadButton = ev as InputEventJoypadButton
+					serialized.append({ "t": "jb", "b": int(jb.button_index) })
+				elif ev is InputEventJoypadMotion:
+					var jm: InputEventJoypadMotion = ev as InputEventJoypadMotion
+					serialized.append({ "t": "jm", "a": int(jm.axis), "v": 1.0 if jm.axis_value >= 0.0 else -1.0 })
+		cfg.set_value("bindings", act, serialized)
+	cfg.save(CONTROLS_CONFIG_PATH)
+
+func load_saved_controls() -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+	if cfg.load(CONTROLS_CONFIG_PATH) != OK:
+		return
+	for entry: Dictionary in REMAPPABLE_ACTIONS:
+		var act: String = str(entry["action"])
+		if not cfg.has_section_key("bindings", act):
+			continue
+		var raw: Variant = cfg.get_value("bindings", act, [])
+		if not (raw is Array) or (raw as Array).is_empty():
+			continue
+		if not InputMap.has_action(act):
+			InputMap.add_action(act, 0.25)
+		InputMap.action_erase_events(act)
+		for item: Variant in raw as Array:
+			if not (item is Dictionary):
+				continue
+			var d: Dictionary = item as Dictionary
+			var t: String = str(d.get("t", ""))
+			if t == "key":
+				var k: InputEventKey = InputEventKey.new()
+				k.physical_keycode = int(d.get("c", 0)) as Key
+				InputMap.action_add_event(act, k)
+			elif t == "mb":
+				var mb: InputEventMouseButton = InputEventMouseButton.new()
+				mb.button_index = int(d.get("b", 1)) as MouseButton
+				InputMap.action_add_event(act, mb)
+			elif t == "jb":
+				var jb: InputEventJoypadButton = InputEventJoypadButton.new()
+				jb.button_index = int(d.get("b", 0)) as JoyButton
+				InputMap.action_add_event(act, jb)
+			elif t == "jm":
+				var jm: InputEventJoypadMotion = InputEventJoypadMotion.new()
+				jm.axis = int(d.get("a", 0)) as JoyAxis
+				jm.axis_value = float(d.get("v", 1.0))
+				InputMap.action_add_event(act, jm)

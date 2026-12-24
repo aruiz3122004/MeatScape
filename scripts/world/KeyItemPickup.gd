@@ -3,7 +3,7 @@ extends Interactable
 ## Interactive spawn for the key items needed to escape through the Front Door.
 ## Visuals are simple low-poly primitives (no runtime pixel processing, no lights).
 
-@export_enum("bolt_cutters", "keys", "fuse", "spare_fuse", "crowbar", "knife", "machete") var item_kind: String = "bolt_cutters"
+@export_enum("bolt_cutters", "keys", "fuse", "spare_fuse", "crowbar", "knife", "machete", "shovel") var item_kind: String = "bolt_cutters"
 
 const METAL_MAT: Material = preload("res://assets/materials/mat_metal_rusted.tres")
 const BRASS_MAT: Material = preload("res://assets/materials/mat_brass.tres")
@@ -38,6 +38,9 @@ func _ready() -> void:
 			prompt_text = "[ESPACIO] Tomar Machete de Carnicero"
 			info_message = ""
 			silent_pickup = true
+		"shovel":
+			prompt_text = "[ESPACIO] Tomar Pala"
+			info_message = "Pala resistente. Arma cuerpo a cuerpo sin límite de uso."
 	super._ready()
 	_build_visual()
 
@@ -111,6 +114,8 @@ func _build_visual() -> void:
 			_build_knife()
 		"machete":
 			_build_machete()
+		"shovel":
+			_build_shovel()
 
 func _build_bolt_cutters() -> void:
 	var grip_mat: StandardMaterial3D = _make_mat(Color(0.38, 0.09, 0.06, 1.0), 0.05, 0.85)
@@ -176,3 +181,22 @@ func _build_machete() -> void:
 	_add_box(Vector3(0.068, 0.014, 0.16), Vector3(0.006, 0.025, -0.22), blood_mat)
 	# Curved cleaver nose
 	_add_box(Vector3(0.072, 0.012, 0.08), Vector3(-0.008, 0.024, -0.34), blade_mat, Vector3(0.0, 14.0, 0.0))
+
+func _build_shovel() -> void:
+	var metal_mat: StandardMaterial3D = _make_mat(Color(0.58, 0.60, 0.64, 1.0), 0.78, 0.36, Color(0.78, 0.82, 0.88, 1.0), 0.14)
+	var wood_mat: StandardMaterial3D = _make_mat(Color(0.36, 0.23, 0.13, 1.0), 0.05, 0.88)
+	var grip_mat: StandardMaterial3D = _make_mat(Color(0.20, 0.13, 0.08, 1.0), 0.1, 0.82)
+	# Upright spade resting at y = 0.0 (~1.25m tall) so it leans naturally against a wall
+	# Blade (flat spade head at bottom)
+	_add_box(Vector3(0.22, 0.26, 0.018), Vector3(0.0, 0.14, 0.0), metal_mat)
+	# Tapered spade tip
+	_add_box(Vector3(0.15, 0.06, 0.018), Vector3(0.0, 0.02, 0.0), metal_mat)
+	# Socket collar connecting blade to shaft
+	_add_cylinder(0.024, 0.14, Vector3(0.0, 0.32, 0.0), metal_mat)
+	# Wooden shaft
+	_add_cylinder(0.019, 0.84, Vector3(0.0, 0.78, 0.0), wood_mat)
+	# Metal/wood D-handle at the top
+	_add_box(Vector3(0.14, 0.024, 0.028), Vector3(0.0, 1.19, 0.0), grip_mat)
+	for side: float in [-1.0, 1.0]:
+		_add_box(Vector3(0.022, 0.09, 0.026), Vector3(side * 0.06, 1.23, 0.0), grip_mat)
+	_add_box(Vector3(0.14, 0.026, 0.03), Vector3(0.0, 1.27, 0.0), grip_mat)

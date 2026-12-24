@@ -79,10 +79,9 @@ func _ready() -> void:
 	_spawn(BOOKSHELF_SCENE, Vector3(-10.6, 0.0, -2.2), Vector3(0.0, 90.0, 0.0))
 	_spawn_counter_island(Vector3(-10.35, 0.0, -4.8), Vector3(0.92, 0.88, 2.2))
 	_spawn(DRESSER_SCENE, Vector3(-4.2, 0.0, -8.45), Vector3(0.0, 0.0, 0.0))
-	# Melee weapons ONLY in Kitchen and Secret Cold Room
+	# Melee weapons: Knife in Kitchen; 3 hanging Machetes on back wall of Secret Cold Room
 	_spawn_weapon_pickup("knife", Vector3(-10.22, 0.94, -4.45), Vector3(0.0, 32.0, 0.0))
-	_spawn_crate(Vector3(-4.7, -3.4, 6.8), Vector3(0.85, 0.78, 0.85))
-	_spawn_weapon_pickup("machete", Vector3(-4.7, -2.62, 6.8), Vector3(0.0, -24.0, 0.0))
+	_spawn_secret_machete_rack()
 
 	# Grand Foyer
 	_spawn(RUG_SCENE, Vector3(0.0, 0.014, 6.2), Vector3(0.0, 0.0, 0.0))
@@ -232,6 +231,52 @@ func _spawn_weapon_pickup(kind: String, pos: Vector3, rot_deg: Vector3) -> void:
 	inst.position = pos
 	inst.rotation_degrees = rot_deg
 	add_child(inst)
+
+func _spawn_secret_machete_rack() -> void:
+	# Wooden rack mounted on the back (west) wall of the Secret Cold Room
+	var rack_root: Node3D = Node3D.new()
+	rack_root.name = "SecretMacheteRack"
+	add_child(rack_root)
+
+	var board: MeshInstance3D = MeshInstance3D.new()
+	var bm: BoxMesh = BoxMesh.new()
+	bm.size = Vector3(0.06, 0.16, 2.45)
+	board.mesh = bm
+	board.material_override = WOOD_MAT
+	board.position = Vector3(-9.95, -1.75, 4.8)
+	rack_root.add_child(board)
+
+	var hook_zs: Array[float] = [3.9, 4.8, 5.7]
+	for i: int in range(hook_zs.size()):
+		var hz: float = hook_zs[i]
+		# Rusty metal peg/hook sticking out along +X
+		var peg: MeshInstance3D = MeshInstance3D.new()
+		var pm: CylinderMesh = CylinderMesh.new()
+		pm.top_radius = 0.014
+		pm.bottom_radius = 0.014
+		pm.height = 0.16
+		peg.mesh = pm
+		peg.material_override = METAL_MAT
+		peg.position = Vector3(-9.88, -1.75, hz)
+		peg.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+		rack_root.add_child(peg)
+
+		var hook_tip: MeshInstance3D = MeshInstance3D.new()
+		var hm: BoxMesh = BoxMesh.new()
+		hm.size = Vector3(0.022, 0.07, 0.022)
+		hook_tip.mesh = hm
+		hook_tip.material_override = METAL_MAT
+		hook_tip.position = Vector3(-9.81, -1.72, hz)
+		rack_root.add_child(hook_tip)
+
+		# Hanging machete pickup (blade pointing downward, facing +X into the room)
+		var machete: KeyItemPickup = PICKUP_SCENE.instantiate() as KeyItemPickup
+		if machete != null:
+			machete.name = "Pickup_Machete_%d" % (i + 1)
+			machete.item_kind = "machete"
+			machete.position = Vector3(-9.84, -2.02, hz)
+			machete.rotation_degrees = Vector3(90.0, 90.0, 0.0)
+			add_child(machete)
 
 func _spawn_doorway(pos: Vector3, width: float, height: float, along_z: bool) -> void:
 	var root: Node3D = Node3D.new()
@@ -456,10 +501,10 @@ func _relocate_key_items() -> void:
 	var house: Node = get_parent()
 	if house == null:
 		return
-	# Llave Maestra -> inside the Secret Cold Room (requires Crowbar to open)
+	# Llave Maestra is now held exclusively by the Father — remove world pickup
 	var keys_node: Node3D = house.get_node_or_null("Items/Pickup_Keys") as Node3D
 	if keys_node != null:
-		keys_node.global_position = Vector3(-5.8, -2.50, 6.7)
+		keys_node.queue_free()
 	# Fusible Eléctrico -> behind the doghouse in the Patio
 	var fuse_node: Node3D = house.get_node_or_null("Items/Pickup_Fuse") as Node3D
 	if fuse_node != null:

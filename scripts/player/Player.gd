@@ -81,6 +81,15 @@ var _father_pip_rect: TextureRect = null
 var _father_pip_label: Label = null
 var _father_pip_target_cam: Node = null
 
+# Hold-to-interact progress bar (e.g. 7s crowbar hold on boarded secret door)
+var _hold_bar_bg: Control = null
+var _hold_bar_fill: ColorRect = null
+var _hold_elapsed: float = 0.0
+var _hold_target: Node = null
+var _hold_noise_timer: float = 0.0
+const GAMEPAD_LOOK_SENSITIVITY: float = 2.4
+const GAMEPAD_DEADZONE: float = 0.16
+
 func _ready() -> void:
 	add_to_group("player")
 	floor_constant_speed = true
@@ -157,7 +166,7 @@ func _setup_notepad_overlays() -> void:
 		hints_label.anchor_right = 1.0
 		hints_label.anchor_top = 0.0
 		hints_label.anchor_bottom = 0.0
-		hints_label.offset_left = -210.0
+		hints_label.offset_left = -290.0
 		hints_label.offset_right = -14.0
 		hints_label.offset_top = 12.0
 		hints_label.offset_bottom = 30.0
@@ -168,8 +177,36 @@ func _setup_notepad_overlays() -> void:
 		hints_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.7))
 		hints_label.add_theme_constant_override("shadow_offset_x", 1)
 		hints_label.add_theme_constant_override("shadow_offset_y", 1)
-		hints_label.text = "[I] Inventario   [N] Notas"
+		hints_label.text = "[P] Pausa   [I] Inventario   [N] Notas"
 		hud.add_child(hints_label)
+
+	# Hold-to-interact progress bar (centered below PromptLabel)
+	_hold_bar_bg = Control.new()
+	_hold_bar_bg.name = "HoldInteractBar"
+	_hold_bar_bg.anchor_left = 0.5
+	_hold_bar_bg.anchor_right = 0.5
+	_hold_bar_bg.anchor_top = 0.5
+	_hold_bar_bg.anchor_bottom = 0.5
+	_hold_bar_bg.offset_left = -120.0
+	_hold_bar_bg.offset_right = 120.0
+	_hold_bar_bg.offset_top = 66.0
+	_hold_bar_bg.offset_bottom = 78.0
+	_hold_bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hold_bar_bg.visible = false
+	var hold_bg_rect: ColorRect = ColorRect.new()
+	hold_bg_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hold_bg_rect.color = Color(0.05, 0.05, 0.06, 0.85)
+	hold_bg_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hold_bar_bg.add_child(hold_bg_rect)
+	_hold_bar_fill = ColorRect.new()
+	_hold_bar_fill.anchor_left = 0.0
+	_hold_bar_fill.anchor_top = 0.0
+	_hold_bar_fill.anchor_bottom = 1.0
+	_hold_bar_fill.anchor_right = 0.0
+	_hold_bar_fill.color = Color(0.84, 0.22, 0.16, 0.96)
+	_hold_bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hold_bar_bg.add_child(_hold_bar_fill)
+	hud.add_child(_hold_bar_bg)
 
 	_setup_hiding_peek_overlay()
 
@@ -393,7 +430,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 	if event.is_action_pressed("interact") and _active_interactable != null:
-		if _active_interactable.has_method("interact"):
+		if _active_interactable.has_method("requires_hold_interact") and bool(_active_interactable.call("requires_hold_interact")):
+			# Handled continuously in _physics_process while holding interact
+			var vp_h: Viewport = get_viewport()
+			if vp_h != null:
+				vp_h.set_input_as_handled()
+		elif _active_interactable.has_method("interact"):
 			_active_interactable.call("interact", self)
 			var vp: Viewport = get_viewport()
 			if vp != null:
@@ -443,6 +485,41 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_update_interaction_ray()
+	_update_hold_interact(delta)
+
+func _update_hold_interact(delta: float) -> void:
+	if _active_interactable != null and _active_interactable.has_method("requires_hold_interact") and bool(_active_interactable.call("requires_hold_interact")):
+		var hold_dur: float = float(_active_interactable.call("get_hold_duration"))
+		if Input.is_action_pressed("interact") and hold_dur > 0.0:
+			if _hold_target != _active_interactable:
+				_hold_target = _active_interactable
+				_hold_elapsed = 0.0
+				_hold_noise_timer = 0.0
+			_hold_elapsed += delta
+			_hold_noise_timer += delta
+			if _hold_noise_timer >= 1.6:
+				_hold_noise_timer = 0.0
+				GameManager.emit_noise(global_position, 5.5, "secret_wall_pry")
+			var ratio: float = clampf(_hold_elapsed / hold_dur, 0.0, 1.0)
+			if _hold_bar_bg != null and _hold_bar_fill != null:
+				_hold_bar_bg.visible = true
+				_hold_bar_fill.anchor_right = ratio
+			if _hold_elapsed >= hold_dur:
+				var finished_target: Node = _hold_target
+				_reset_hold_interact()
+				if is_instance_valid(finished_target) and finished_target.has_method("complete_hold_interact"):
+					finished_target.call("complete_hold_interact", self)
+			return
+	_reset_hold_interact()
+
+func _reset_hold_interact() -> void:
+	_hold_elapsed = 0.0
+	_hold_target = null
+	_hold_noise_timer = 0.0
+	if _hold_bar_bg != null:
+		_hold_bar_bg.visible = false
+	if _hold_bar_fill != null:
+		_hold_bar_fill.anchor_right = 0.0
 
 func _toggle_inventory() -> void:
 	if GameManager.current_state == GameManager.GameState.CUTSCENE or GameManager.current_state == GameManager.GameState.VIEWING_CAMERAS or GameManager.current_state == GameManager.GameState.CAUGHT or GameManager.current_state == GameManager.GameState.ESCAPED:
@@ -546,6 +623,8 @@ func _on_inventory_changed(inv: Dictionary) -> void:
 		{ "id": "fuse", "name": "Fusible Eléctrico" },
 		{ "id": "crowbar", "name": "Palanca" }
 	]
+	if GameManager.zombies_spawned or GameManager.was_item_collected("shovel"):
+		entries.append({ "id": "shovel", "name": "Pala (Uso ilimitado)" })
 	if GameManager.drose_awakened or GameManager.was_item_collected("ritual_book"):
 		entries.append({ "id": "ritual_book", "name": "Libro del Ritual" })
 	if GameManager.was_item_collected("spare_fuse"):
@@ -745,7 +824,36 @@ func _setup_transition_fade() -> void:
 	intro.tween_property(_transition_fade, "color:a", 0.0, 0.6)
 
 func _process(delta: float) -> void:
-	if GameManager.current_state == GameManager.GameState.HIDING and not _hiding_transition:
+	# Right-analog stick look for PlayStation / Gamepad controllers
+	if GameManager.current_state == GameManager.GameState.PLAYING and not _hiding_transition and not inventory_overlay.visible and not notes_overlay.visible:
+		var rx: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+		var ry: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+		if absf(rx) > GAMEPAD_DEADZONE:
+			rotate_y(-rx * GAMEPAD_LOOK_SENSITIVITY * delta)
+		if absf(ry) > GAMEPAD_DEADZONE:
+			head.rotation.x = clampf(head.rotation.x - ry * GAMEPAD_LOOK_SENSITIVITY * delta, deg_to_rad(-82.0), deg_to_rad(82.0))
+	elif GameManager.current_state == GameManager.GameState.HIDING and not _hiding_transition:
+		var prx: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+		var pry: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+		var yaw_limit: float = 45.0
+		var pitch_min: float = -20.0
+		var pitch_max: float = 20.0
+		if _hiding_type == "under_bed":
+			yaw_limit = 52.0
+			pitch_min = -10.0
+			pitch_max = 12.0
+		elif _hiding_type == "closet":
+			yaw_limit = 38.0
+			pitch_min = -18.0
+			pitch_max = 18.0
+		elif _hiding_type == "corner":
+			yaw_limit = 22.0
+			pitch_min = -10.0
+			pitch_max = 10.0
+		if absf(prx) > GAMEPAD_DEADZONE:
+			_peek_yaw = clampf(_peek_yaw - prx * GAMEPAD_LOOK_SENSITIVITY * 0.7 * delta, -deg_to_rad(yaw_limit), deg_to_rad(yaw_limit))
+		if absf(pry) > GAMEPAD_DEADZONE:
+			_peek_pitch = clampf(_peek_pitch - pry * GAMEPAD_LOOK_SENSITIVITY * 0.6 * delta, deg_to_rad(pitch_min), deg_to_rad(pitch_max))
 		var k: float = 1.0 - exp(-14.0 * delta)
 		rotation.y = lerp_angle(rotation.y, _hiding_base_yaw + _peek_yaw, k)
 		head.rotation.x = lerpf(head.rotation.x, _peek_pitch, k)
@@ -892,11 +1000,11 @@ func _refresh_equipped_weapon() -> void:
 	var kind: String = GameManager.get_equipped_weapon()
 	if hints_label != null:
 		if kind.is_empty():
-			hints_label.text = "[I] Inventario   [N] Notas"
-			hints_label.offset_left = -210.0
+			hints_label.text = "[P] Pausa   [I] Inventario   [N] Notas"
+			hints_label.offset_left = -290.0
 		else:
-			hints_label.text = "[Clic Izq] Atacar   [I] Inventario   [N] Notas"
-			hints_label.offset_left = -340.0
+			hints_label.text = "[Clic Izq] Atacar   [P] Pausa   [I] Inventario   [N] Notas"
+			hints_label.offset_left = -420.0
 	if kind == _equipped_weapon_kind:
 		if _weapon_pivot != null:
 			_weapon_pivot.visible = (GameManager.current_state == GameManager.GameState.PLAYING) and not kind.is_empty()
@@ -930,6 +1038,14 @@ func _build_weapon_viewmodel(kind: String) -> void:
 		_add_vm_box(Vector3(0.05, 0.018, 0.055), Vector3(0.0, 0.025, 0.0), blade_mat)
 		_add_vm_box(Vector3(0.012, 0.42, 0.075), Vector3(0.0, 0.24, -0.01), blade_mat)
 		_add_vm_box(Vector3(0.014, 0.15, 0.062), Vector3(0.0, 0.36, -0.014), blood_mat)
+	elif kind == "shovel":
+		var shaft_mat: StandardMaterial3D = StandardMaterial3D.new()
+		shaft_mat.albedo_color = Color(0.36, 0.23, 0.13, 1.0)
+		shaft_mat.roughness = 0.88
+		_add_vm_box(Vector3(0.034, 0.56, 0.034), Vector3(0.0, 0.10, 0.0), shaft_mat)
+		_add_vm_box(Vector3(0.044, 0.09, 0.044), Vector3(0.0, 0.39, 0.0), blade_mat)
+		_add_vm_box(Vector3(0.16, 0.21, 0.016), Vector3(0.0, 0.52, -0.008), blade_mat)
+		_add_vm_box(Vector3(0.11, 0.05, 0.016), Vector3(0.0, 0.63, -0.008), blade_mat)
 	else:
 		_add_vm_box(Vector3(0.03, 0.12, 0.032), Vector3(0.0, -0.04, 0.0), handle_mat)
 		_add_vm_box(Vector3(0.038, 0.014, 0.044), Vector3(0.0, 0.024, 0.0), blade_mat)
@@ -1030,7 +1146,7 @@ func _update_weapon_animation(delta: float) -> void:
 func _apply_melee_hit() -> void:
 	var origin: Vector3 = camera.global_position
 	var fwd: Vector3 = -camera.global_transform.basis.z.normalized()
-	var reach: float = 3.4 if _equipped_weapon_kind == "machete" else 3.0
+	var reach: float = 3.6 if _equipped_weapon_kind == "shovel" else (3.4 if _equipped_weapon_kind == "machete" else 3.0)
 	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var target_enemy: Node = null
 

@@ -5,6 +5,7 @@ extends Node3D
 
 const INTRO_SCENE_PATH: String = "res://scenes/ui/IntroCinematic.tscn"
 const GAME_SCENE_PATH: String = "res://scenes/world/MeatScapeHouse.tscn"
+const CONTROLS_MENU_SCRIPT: GDScript = preload("res://scripts/ui/ControlsMenu.gd")
 
 const CONCRETE_MAT: Material = preload("res://assets/materials/mat_concrete_raw.tres")
 const WOOD_MAT: Material = preload("res://assets/materials/mat_wood_old.tres")
@@ -298,62 +299,9 @@ func _build_ui() -> void:
 	fs_box.add_child(_fs_toggle)
 	layer.add_child(fs_box)
 
-	# Controls modal panel (sharp obsidian steel + dried-blood top rule)
-	_controls_panel = PanelContainer.new()
-	_controls_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_controls_panel.offset_left = -260.0
-	_controls_panel.offset_top = -205.0
-	_controls_panel.offset_right = 260.0
-	_controls_panel.offset_bottom = 205.0
-	_controls_panel.visible = false
-	var pstyle: StyleBoxFlat = StyleBoxFlat.new()
-	pstyle.bg_color = Color(0.035, 0.038, 0.045, 0.97)
-	pstyle.border_width_left = 1
-	pstyle.border_width_top = 3
-	pstyle.border_width_right = 1
-	pstyle.border_width_bottom = 1
-	pstyle.border_color = Color(0.52, 0.07, 0.07, 0.95)
-	pstyle.corner_radius_top_left = 0
-	pstyle.corner_radius_top_right = 0
-	pstyle.corner_radius_bottom_left = 0
-	pstyle.corner_radius_bottom_right = 0
-	pstyle.content_margin_left = 30.0
-	pstyle.content_margin_right = 30.0
-	pstyle.content_margin_top = 24.0
-	pstyle.content_margin_bottom = 24.0
-	pstyle.shadow_color = Color(0.0, 0.0, 0.0, 0.78)
-	pstyle.shadow_size = 20
-	_controls_panel.add_theme_stylebox_override("panel", pstyle)
-
-	var cvbox: VBoxContainer = VBoxContainer.new()
-	cvbox.add_theme_constant_override("separation", 12)
-	var ctitle: Label = Label.new()
-	ctitle.text = "CONTROLES"
-	ctitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ctitle.add_theme_font_size_override("font_size", 20)
-	ctitle.add_theme_color_override("font_color", Color(0.88, 0.89, 0.91, 1.0))
-	cvbox.add_child(ctitle)
-
-	var cdiv: ColorRect = ColorRect.new()
-	cdiv.custom_minimum_size = Vector2(0.0, 1.0)
-	cdiv.color = Color(0.22, 0.24, 0.28, 1.0)
-	cvbox.add_child(cdiv)
-
-	var ctext: Label = Label.new()
-	ctext.text = "W / A / S / D  —  Moverse\nShift  —  Correr (genera ruido)\nCtrl / C  —  Agacharse (ducto de ventilación)\nESPACIO  —  Interactuar / Esconderse / Cámaras\nClic Izquierdo / F  —  Atacar con cuchillo o machete\nClic Derecho  —  Linterna\nI  —  Lista de objetos   |   N  —  Notas\nP  —  Pausa   |   F11 / Alt+Enter  —  Pantalla completa\nEsc / Tab  —  Cerrar interfaz"
-	ctext.add_theme_font_size_override("font_size", 14)
-	ctext.add_theme_color_override("font_color", Color(0.76, 0.78, 0.81, 1.0))
-	cvbox.add_child(ctext)
-
-	var cclose: Button = _make_menu_button("CERRAR", false)
-	cclose.custom_minimum_size = Vector2(180.0, 40.0)
-	cclose.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cclose.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	cclose.pressed.connect(func() -> void:
-		_controls_panel.visible = false
-	)
-	cvbox.add_child(cclose)
-	_controls_panel.add_child(cvbox)
+	# Reusable Controls & Button Remapping panel (Keyboard/Mouse + PlayStation/Gamepad)
+	_controls_panel = CONTROLS_MENU_SCRIPT.new() as PanelContainer
+	_controls_panel.name = "ControlsMenu"
 	layer.add_child(_controls_panel)
 
 	# Fade overlay
@@ -410,7 +358,10 @@ func _on_play_pressed() -> void:
 
 func _on_controls_pressed() -> void:
 	if _controls_panel != null:
-		_controls_panel.visible = not _controls_panel.visible
+		if _controls_panel.visible:
+			_controls_panel.call("close_panel")
+		else:
+			_controls_panel.call("open_panel")
 
 func _on_fullscreen_toggled(toggled_on: bool) -> void:
 	if _syncing_fs_toggle:

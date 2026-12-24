@@ -3,8 +3,11 @@ extends CanvasLayer
 ## Dark obsidian-steel pause menu toggled with [P].
 
 const MAIN_MENU_PATH: String = "res://scenes/ui/MainMenu.tscn"
+const CONTROLS_MENU_SCRIPT: GDScript = preload("res://scripts/ui/ControlsMenu.gd")
 
 var _overlay: Control = null
+var _controls_panel: PanelContainer = null
+var _pause_card: PanelContainer = null
 var _btn_fullscreen: Button = null
 var _is_paused: bool = false
 
@@ -15,6 +18,15 @@ func _ready() -> void:
 	GameManager.fullscreen_changed.connect(_on_fullscreen_changed)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _controls_panel != null and _controls_panel.visible:
+		if bool(_controls_panel.call("is_capturing")):
+			return
+		if event.is_action_pressed("exit_ui") or event.is_action_pressed("pause_game"):
+			_controls_panel.call("close_panel")
+			var vp_c: Viewport = get_viewport()
+			if vp_c != null:
+				vp_c.set_input_as_handled()
+		return
 	if not event.is_action_pressed("pause_game"):
 		return
 	var st: GameManager.GameState = GameManager.current_state
@@ -28,6 +40,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _toggle_pause() -> void:
 	_is_paused = not _is_paused
 	get_tree().paused = _is_paused
+	if _controls_panel != null and _controls_panel.visible:
+		_controls_panel.call("close_panel")
+	if _pause_card != null:
+		_pause_card.visible = true
 	if _overlay != null:
 		_overlay.visible = _is_paused
 	if _btn_fullscreen != null:
@@ -90,6 +106,7 @@ func _build_ui() -> void:
 
 	var panel: PanelContainer = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(360.0, 0.0)
+	_pause_card = panel
 	var pstyle: StyleBoxFlat = StyleBoxFlat.new()
 	pstyle.bg_color = Color(0.035, 0.038, 0.045, 0.97)
 	pstyle.border_width_left = 1
@@ -131,6 +148,10 @@ func _build_ui() -> void:
 	btn_resume.pressed.connect(_on_resume_pressed)
 	vbox.add_child(btn_resume)
 
+	var btn_controls: Button = _make_btn("CONTROLES / MANDO", macabre_font, false)
+	btn_controls.pressed.connect(_on_controls_pressed)
+	vbox.add_child(btn_controls)
+
 	_btn_fullscreen = _make_btn(_get_fullscreen_text(), macabre_font, false)
 	_btn_fullscreen.pressed.connect(_on_fullscreen_pressed)
 	vbox.add_child(_btn_fullscreen)
@@ -142,6 +163,20 @@ func _build_ui() -> void:
 	var btn_menu: Button = _make_btn("MENÚ PRINCIPAL", macabre_font, false)
 	btn_menu.pressed.connect(_on_menu_pressed)
 	vbox.add_child(btn_menu)
+
+	_controls_panel = CONTROLS_MENU_SCRIPT.new() as PanelContainer
+	_controls_panel.name = "ControlsMenu"
+	_controls_panel.connect("closed", func() -> void:
+		if _pause_card != null:
+			_pause_card.visible = true
+	)
+	_overlay.add_child(_controls_panel)
+
+func _on_controls_pressed() -> void:
+	if _pause_card != null:
+		_pause_card.visible = false
+	if _controls_panel != null:
+		_controls_panel.call("open_panel")
 
 func _on_fullscreen_pressed() -> void:
 	var full: bool = GameManager.toggle_fullscreen()

@@ -80,6 +80,19 @@ func _skip_active_cutscene() -> void:
 			if is_instance_valid(f_cam) and f_cam.has_method("enter_camera_monitoring"):
 				f_cam.call("enter_camera_monitoring")
 			_end_cutscene()
+		"father_vanish":
+			var fv: Node3D = ctx.get("father") as Node3D
+			var fdest: Vector3 = ctx.get("dest", Vector3.ZERO) as Vector3
+			if is_instance_valid(fv):
+				fv.scale = Vector3.ONE
+				fv.visible = true
+				if fdest != Vector3.ZERO:
+					fv.global_position = fdest
+				fv.set_physics_process(true)
+				if fv.has_method("begin_post_respawn_hunt"):
+					fv.call("begin_post_respawn_hunt")
+			_end_cutscene()
+			GameManager.show_message("¡El Padre reapareció más rápido y agresivo! ¡Viene por ti!", 4.5)
 		"zombie_awakening":
 			_hide_cold_room_corpses()
 			var secret_wall: Node = ctx.get("secret_wall") as Node
@@ -105,6 +118,7 @@ func _skip_active_cutscene() -> void:
 				var pz: EnemyBase = _spawn_patio_zombie()
 				if pz != null:
 					pz.global_position = Vector3(15.6, 0.0, -4.3)
+			_spawn_patio_shovel_with_white_smoke()
 			GameManager.zombies_spawned = true
 			_end_cutscene()
 			GameManager.play_monologue("¿Qué fue eso...? ¡Los cuerpos revivieron! ¡Tengo que escapar ahora!", 5.5)
@@ -163,7 +177,7 @@ func _skip_active_cutscene() -> void:
 				drose_node.set_physics_process(true)
 			GameManager.set_alert_level(GameManager.AlertLevel.INSISTENT_SEARCH)
 			_end_cutscene()
-			GameManager.show_message("DIRÍGETE AL PASADIZO SECRETO", 6.5)
+			GameManager.show_message("DIRÍGETE AL PASADIZO SECRETO, RECOGE EL LIBRO Y APAGA LAS 7 VELAS", 7.5)
 		"drose_banishment":
 			GameManager.drose_enraged_chase = false
 			GameManager.house_shake_intensity = 0.0
@@ -295,6 +309,81 @@ func play_father_to_cameras(father_node: Node3D) -> void:
 		if father_node.has_method("enter_camera_monitoring"):
 			father_node.call("enter_camera_monitoring")
 		_end_cutscene()
+	)
+
+# ---------------------------------------------------------------------------
+# 1C. FATHER BLACK VANISH & REAPPEAR (every 3 hits -> random spot -> hunts player)
+# ---------------------------------------------------------------------------
+
+func play_father_vanish_and_reappear(father_node: Node3D, dest_pos: Vector3) -> void:
+	if father_node == null:
+		return
+	if _is_playing:
+		father_node.global_position = dest_pos
+		if father_node.has_method("begin_post_respawn_hunt"):
+			father_node.call("begin_post_respawn_hunt")
+		return
+	_begin_cutscene()
+	_active_cutscene_id = "father_vanish"
+	_skip_context = { "father": father_node, "dest": dest_pos }
+
+	father_node.set_physics_process(false)
+	var origin: Vector3 = father_node.global_position
+	var fwd: Vector3 = -father_node.global_transform.basis.z
+	if fwd.length_squared() < 0.01:
+		fwd = Vector3(0.0, 0.0, -1.0)
+	fwd = fwd.normalized()
+	_set_cam_look(origin + fwd * 3.1 + Vector3(0.0, 1.45, 0.0), origin + Vector3(0.0, 1.15, 0.0))
+
+	_active_seq = create_tween()
+	var seq: Tween = _active_seq
+	seq.tween_property(_fade_rect, "color:a", 0.0, 0.25)
+	# 1. Black spirit engulfs the Father and he vanishes into darkness
+	seq.tween_callback(func() -> void:
+		_macabre_cut()
+		_play_sfx(_sfx_spirit, -1.5)
+		_spirit_node.visible = true
+		_spirit_node.global_position = origin + Vector3(0.0, 1.05, 0.0)
+		_spirit_node.scale = Vector3(0.45, 0.65, 0.45)
+		var tw_sp: Tween = create_tween().set_parallel(true)
+		tw_sp.tween_property(_spirit_node, "scale", Vector3(2.2, 2.4, 2.2), 1.05).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw_sp.tween_property(father_node, "scale", Vector3(0.04, 1.85, 0.04), 0.95).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	)
+	seq.tween_interval(1.1)
+	seq.tween_callback(func() -> void:
+		father_node.visible = false
+		_spirit_node.visible = false
+	)
+	seq.tween_property(_fade_rect, "color:a", 1.0, 0.25)
+	# 2. Reappear at random location inside the house in a burst of dark smoke, then hunt player first
+	seq.tween_callback(func() -> void:
+		father_node.global_position = dest_pos
+		father_node.scale = Vector3(0.08, 1.8, 0.08)
+		father_node.visible = true
+		_set_cam_look(dest_pos + Vector3(2.4, 1.55, 2.4), dest_pos + Vector3(0.0, 1.15, 0.0))
+		_spirit_node.visible = true
+		_spirit_node.global_position = dest_pos + Vector3(0.0, 1.0, 0.0)
+		_spirit_node.scale = Vector3(1.8, 2.0, 1.8)
+		_play_sfx(_sfx_rumble, -2.0)
+		var tw_re: Tween = create_tween().set_parallel(true)
+		tw_re.tween_property(father_node, "scale", Vector3.ONE, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw_re.tween_property(_spirit_node, "scale", Vector3(0.05, 0.05, 0.05), 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	)
+	seq.tween_property(_fade_rect, "color:a", 0.0, 0.25)
+	seq.tween_interval(1.05)
+	seq.tween_callback(func() -> void:
+		_spirit_node.visible = false
+	)
+	seq.tween_property(_fade_rect, "color:a", 1.0, 0.25)
+	seq.tween_callback(func() -> void:
+		father_node.scale = Vector3.ONE
+		father_node.visible = true
+		father_node.global_position = dest_pos
+		father_node.set_physics_process(true)
+		if father_node.has_method("begin_post_respawn_hunt"):
+			father_node.call("begin_post_respawn_hunt")
+		_end_cutscene()
+		GameManager.show_message("¡El Padre reapareció más rápido y agresivo! ¡Viene por ti!", 4.5)
 	)
 
 # ---------------------------------------------------------------------------
@@ -462,6 +551,7 @@ func play_zombie_awakening() -> void:
 
 	# === ESCENA 7: La tapa de la heladera se abre despacio y el 4to cuerpo sale desde adentro ===
 	seq.tween_callback(func() -> void:
+		_spawn_patio_shovel_with_white_smoke()
 		var freezer_3d: Node3D = freezer as Node3D
 		if freezer_3d != null:
 			_set_cam_look(freezer_3d.to_global(Vector3(1.65, 1.62, 2.35)), freezer_3d.to_global(Vector3(0.0, 0.88, 0.15)))
@@ -484,6 +574,12 @@ func play_zombie_awakening() -> void:
 		_set_subtitle("")
 	)
 	seq.tween_interval(4.4)
+	# Reveal shot: Shovel materializing in white smoke leaning against the back wall behind the freezer
+	seq.tween_callback(func() -> void:
+		_set_cam_look(Vector3(15.2, 1.25, -6.4), Vector3(14.6, 0.75, -8.78))
+		_play_sfx(_sfx_spirit, -5.0)
+	)
+	seq.tween_interval(1.8)
 
 	# === ESCENA 8: Dramatización por cámara CCTV — salen lentamente del cuarto secreto ===
 	seq.tween_callback(func() -> void:
@@ -653,6 +749,58 @@ func _spawn_basement_zombies() -> Array[EnemyBase]:
 		enemies_parent.add_child(z)
 		result.append(z)
 	return result
+
+func _spawn_patio_shovel_with_white_smoke() -> Node3D:
+	var house: Node = get_tree().current_scene
+	if house == null:
+		return null
+	var items_parent: Node = house.get_node_or_null("Items")
+	if items_parent == null:
+		items_parent = house
+	var existing: Node3D = items_parent.get_node_or_null("Pickup_PatioShovel") as Node3D
+	if existing == null:
+		existing = house.get_node_or_null("Pickup_PatioShovel") as Node3D
+	var shovel: Node3D = existing
+	if shovel == null:
+		var inst: KeyItemPickup = PICKUP_SCENE.instantiate() as KeyItemPickup
+		if inst == null:
+			return null
+		inst.name = "Pickup_PatioShovel"
+		inst.item_kind = "shovel"
+		items_parent.add_child(inst)
+		inst.global_position = Vector3(14.6, 0.0, -8.78)
+		inst.rotation_degrees = Vector3(-14.0, 12.0, 0.0)
+		shovel = inst
+	# White smoke puff revealing the shovel against the PatioNorthWall behind the freezer
+	var smoke: CPUParticles3D = CPUParticles3D.new()
+	smoke.name = "PatioShovelWhiteSmoke"
+	smoke.amount = 22
+	smoke.lifetime = 1.8
+	smoke.explosiveness = 0.1
+	var sm: SphereMesh = SphereMesh.new()
+	sm.radius = 0.16
+	sm.height = 0.32
+	sm.radial_segments = 8
+	sm.rings = 4
+	var smat: StandardMaterial3D = StandardMaterial3D.new()
+	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smat.albedo_color = Color(0.95, 0.97, 1.0, 0.78)
+	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.material = smat
+	smoke.mesh = sm
+	smoke.direction = Vector3(0.0, 1.0, 0.0)
+	smoke.spread = 32.0
+	smoke.gravity = Vector3(0.0, 0.45, 0.0)
+	smoke.initial_velocity_min = 0.3
+	smoke.initial_velocity_max = 0.85
+	house.add_child(smoke)
+	smoke.global_position = Vector3(14.6, 0.65, -8.72)
+	smoke.emitting = true
+	get_tree().create_timer(9.0).timeout.connect(func() -> void:
+		if is_instance_valid(smoke):
+			smoke.queue_free()
+	)
+	return shovel
 
 func _spawn_patio_zombie() -> EnemyBase:
 	var house: Node = get_tree().current_scene
@@ -1061,7 +1209,7 @@ func play_drose_awakening() -> void:
 		_play_sfx(_sfx_door, -2.5)
 		if ritual_room != null and ritual_room.has_method("animate_book_fall_and_open"):
 			ritual_room.call("animate_book_fall_and_open")
-		_set_subtitle("DIRÍGETE AL PASADIZO SECRETO")
+		_set_subtitle("DIRÍGETE AL PASADIZO SECRETO, RECOGE EL LIBRO Y APAGA LAS 7 VELAS")
 	)
 	seq.tween_interval(3.4)
 
@@ -1082,7 +1230,7 @@ func play_drose_awakening() -> void:
 			drose_node.set_physics_process(true)
 		GameManager.set_alert_level(GameManager.AlertLevel.INSISTENT_SEARCH)
 		_end_cutscene()
-		GameManager.show_message("DIRÍGETE AL PASADIZO SECRETO", 6.5)
+		GameManager.show_message("DIRÍGETE AL PASADIZO SECRETO, RECOGE EL LIBRO Y APAGA LAS 7 VELAS", 7.5)
 	)
 
 func play_drose_banishment() -> void:
