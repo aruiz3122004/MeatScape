@@ -7,9 +7,14 @@
 [node name="SecurityCamera" type="Node3D"]
 script = ExtResource("1_cam_script")
 
+[node name="MountPlate" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+size = Vector3(0.2, 0.035, 0.2)
+material = ExtResource("2_metal")
+
 [node name="Bracket" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.08)
-size = Vector3(0.14, 0.16, 0.16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+size = Vector3(0.1, 0.22, 0.1)
 material = ExtResource("2_metal")
 
 [node name="Pivot" type="Node3D" parent="."]

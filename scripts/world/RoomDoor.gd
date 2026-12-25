@@ -17,21 +17,32 @@ func _build_door() -> void:
 	pivot.position = Vector3(-door_width * 0.5, 0.0, 0.0)
 	add_child(pivot)
 
+	var leaf_mat: StandardMaterial3D = WOOD_MAT.duplicate() as StandardMaterial3D
+	leaf_mat.uv1_world_triplanar = false
+	leaf_mat.uv1_triplanar = true
+	leaf_mat.albedo_color = Color(0.76, 0.72, 0.68, 1.0)
+
+	var panel_mat: StandardMaterial3D = WOOD_MAT.duplicate() as StandardMaterial3D
+	panel_mat.uv1_world_triplanar = false
+	panel_mat.uv1_triplanar = true
+	panel_mat.albedo_color = Color(0.56, 0.52, 0.48, 1.0)
+	panel_mat.roughness = 0.88
+
 	var leaf_mesh: BoxMesh = BoxMesh.new()
-	leaf_mesh.size = Vector3(door_width - 0.04, door_height - 0.02, 0.08)
+	leaf_mesh.size = Vector3(door_width - 0.008, door_height - 0.008, 0.075)
 	var leaf: MeshInstance3D = MeshInstance3D.new()
 	leaf.mesh = leaf_mesh
-	leaf.material_override = WOOD_MAT
+	leaf.material_override = leaf_mat
 	leaf.position = Vector3(door_width * 0.5, door_height * 0.5, 0.0)
 	pivot.add_child(leaf)
 
 	# Upper & lower decorative recessed trim panels
 	for y_panel: float in [door_height * 0.72, door_height * 0.3]:
 		var trim_mesh: BoxMesh = BoxMesh.new()
-		trim_mesh.size = Vector3(door_width * 0.68, door_height * 0.32, 0.11)
+		trim_mesh.size = Vector3(door_width * 0.68, door_height * 0.32, 0.09)
 		var trim: MeshInstance3D = MeshInstance3D.new()
 		trim.mesh = trim_mesh
-		trim.material_override = WOOD_MAT
+		trim.material_override = panel_mat
 		trim.position = Vector3(door_width * 0.5, y_panel, 0.0)
 		pivot.add_child(trim)
 
@@ -54,7 +65,7 @@ func _build_door() -> void:
 
 	var col: CollisionShape3D = CollisionShape3D.new()
 	var box: BoxShape3D = BoxShape3D.new()
-	box.size = Vector3(door_width - 0.04, door_height - 0.02, 0.12)
+	box.size = Vector3(door_width - 0.008, door_height - 0.008, 0.075)
 	col.shape = box
 	interact_body.add_child(col)
 	pivot.add_child(interact_body)

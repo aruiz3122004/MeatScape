@@ -3,8 +3,8 @@
 **Terror de supervivencia en primera persona (3D) con vigilancia estratégica CCTV.**  
 Desarrollado en **Godot 4.4** (`gl_compatibility`).
 
-> **Versión actual:** `V1.1` — Disponible para **Windows (64-bit)** y **macOS (Universal)** en [Releases](../../releases/tag/V1.1).  
-> **Notas del parche:** [docs/PATCH_NOTES_V1.1.md](./docs/PATCH_NOTES_V1.1.md) · **Licencia:** [MIT](./LICENSE)
+> **Versión actual:** `V1.2` — Disponible para **Windows (64-bit)** y **macOS (Universal)** en [Releases](../../releases/tag/V1.2).  
+> **Notas del parche:** [docs/PATCH_NOTES_V1.2.md](./docs/PATCH_NOTES_V1.2.md) · **Licencia:** [MIT](./LICENSE)
 
 ---
 
@@ -164,18 +164,18 @@ El juego incluye **soporte completo para mando / control de PlayStation** y un m
 </details>
 
 <details>
-<summary><h2>⬇️ Descargar y Jugar (Release V1.1 — Windows y macOS)</h2></summary>
+<summary><h2>⬇️ Descargar y Jugar (Release V1.2 — Windows y macOS)</h2></summary>
 
-1. Ve a la pestaña de **[Releases](../../releases/tag/V1.1)** de este repositorio.
+1. Ve a la pestaña de **[Releases](../../releases/tag/V1.2)** de este repositorio.
 2. Descarga el paquete correspondiente a tu sistema operativo:
-   - **Windows 10/11 (64-bit):** **`MeatScape-V1.1-Windows.zip`** (contiene `MeatScape.exe` con icono de Drosé, metadatos PE y `MeatScape.exe.manifest`). Descomprime y ejecuta `MeatScape.exe`.
-   - **macOS (Universal — Intel y Apple Silicon):** **`MeatScape-V1.1-macOS.zip`**. Descomprime para obtener `MeatScape.app`.
+   - **Windows 10/11 (64-bit):** **`MeatScape-V1.2-Windows.zip`** (contiene `MeatScape.exe` con icono de Drosé, metadatos PE y `MeatScape.exe.manifest`). Descomprime y ejecuta `MeatScape.exe`.
+   - **macOS (Universal — Intel y Apple Silicon):** **`MeatScape-V1.2-macOS.zip`**. Descomprime para obtener `MeatScape.app`.
 3. **Verificación de integridad:** Puedes comprobar el hash SHA-256 de cada archivo con `SHA256SUMS.txt` incluido en la release.
 
 <details>
 <summary><h3>🛡️ ¿Por qué aparece aviso de "archivo no reconocido" en Windows o macOS?</h3></summary>
 
-- **Windows (SmartScreen / Navegador):** Aunque el juego incluye icono oficial, metadatos de aplicación (`ProductName`, `FileDescription`, `Copyright`, `Version 1.1.0.0`) y manifiesto XML (`requestedExecutionLevel asInvoker`), los navegadores y Windows SmartScreen muestran advertencias en ejecutables indie que **no están firmados con un certificado de firma de código de pago (OV/EV)**. Se empaqueta en `.zip` y se adjunta `SHA256SUMS.txt` para facilitar la descarga segura y verificación.
+- **Windows (SmartScreen / Navegador):** Aunque el juego incluye icono oficial, metadatos de aplicación (`ProductName`, `FileDescription`, `Copyright`, `Version 1.2.0.0`) y manifiesto XML (`requestedExecutionLevel asInvoker`), los navegadores y Windows SmartScreen muestran advertencias en ejecutables indie que **no están firmados con un certificado de firma de código de pago (OV/EV)**. Se empaqueta en `.zip` y se adjunta `SHA256SUMS.txt` para facilitar la descarga segura y verificación.
   - Si aparece SmartScreen: haz clic en **"Más información"** → **"Ejecutar de todas formas"**.
 - **macOS (Gatekeeper):** Al exportarse desde Windows sin certificado de Apple Developer ID/notarización, macOS puede bloquear la primera apertura.
   - Opción 1: **Clic derecho** sobre `MeatScape.app` → **Abrir** → **Abrir**.
@@ -190,7 +190,8 @@ El juego incluye **soporte completo para mando / control de PlayStation** y un m
 <details>
 <summary><h2>📝 Historial de Versiones</h2></summary>
 
-- **`V1.1` (Actual):** Balanceo de dificultad y experiencia de juego — El Padre con 9 vidas (3 fases × 3 golpes), cinemática de desvanecimiento negro, caza prioritaria antes de volver a cámaras y drop exclusivo de la Llave Maestra; 3 machetes colgados en el cuarto secreto (se rompe 1 por fase); Pala sin límite de uso revelada con humo blanco en el patio; puerta del cuarto secreto asegurada con tablas (mantener acción ~7s); soporte de mando PlayStation y remapeo persistente de botones; aviso `[P] Pausa` en HUD; texto actualizado del pasadizo de Drosé. Ver [notas del parche](./docs/PATCH_NOTES_V1.1.md).
+- **`V1.2` (Actual):** Corrección integral de errores visuales del mapa (lámparas del sótano/techo, recortes CSG en muros/losas, marcos/hojas de puertas sin Z-fighting, descanso de escaleras, cámaras ancladas con holgura `0.32 m`, ducto de ventilación con `DuctEntryFloorRelief` y marcos de 3 lados, umbral de patio de concreto/madera, techo del Cuarto del Ritual, sombras de linterna y delantal del Padre/Madre) + nuevo rig articulado y cinemáticas pulidas de **Drosé** (debilitado y desvanecimiento progresivo con quema del libro en la chimenea) sobre la base completa de V1.1. Ver [notas del parche](./docs/PATCH_NOTES_V1.2.md).
+- **`V1.1`:** Balanceo de dificultad y experiencia de juego — El Padre con 9 vidas (3 fases × 3 golpes), cinemática de desvanecimiento negro, caza prioritaria antes de volver a cámaras y drop exclusivo de la Llave Maestra; 3 machetes colgados en el cuarto secreto (se rompe 1 por fase); Pala sin límite de uso revelada con humo blanco en el patio; puerta del cuarto secreto asegurada con tablas (mantener acción ~7s); soporte de mando PlayStation y remapeo persistente de botones; aviso `[P] Pausa` en HUD; texto actualizado del pasadizo de Drosé. Ver [notas del parche](./docs/PATCH_NOTES_V1.1.md).
 - **`V1.0`:** Lanzamiento inicial completo para Windows y macOS.
 
 </details>

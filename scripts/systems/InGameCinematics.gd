@@ -40,6 +40,10 @@ var _cold_room_corpses: Array[Node3D] = []
 var _active_seq: Tween = null
 var _active_cutscene_id: String = ""
 var _skip_context: Dictionary = {}
+var _cin_shake_intensity: float = 0.0
+var _cin_base_cam_pos: Vector3 = Vector3.ZERO
+var _cin_cam_look_target: Vector3 = Vector3.ZERO
+var _cin_temp_nodes: Array[Node] = []
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _is_playing:
@@ -179,6 +183,8 @@ func _skip_active_cutscene() -> void:
 			_end_cutscene()
 			GameManager.show_message("DIRÍGETE AL PASADIZO SECRETO, RECOGE EL LIBRO Y APAGA LAS 7 VELAS", 7.5)
 		"drose_banishment":
+			_cin_shake_intensity = 0.0
+			_cleanup_temp_nodes()
 			GameManager.drose_enraged_chase = false
 			GameManager.house_shake_intensity = 0.0
 			for n: Node in get_tree().get_nodes_in_group("enemies"):
@@ -189,6 +195,7 @@ func _skip_active_cutscene() -> void:
 				rr.call("set_blackout", false)
 			get_tree().change_scene_to_file("res://scenes/ui/EscapeCinematic.tscn")
 		"drose_weakened":
+			_cin_shake_intensity = 0.0
 			for n: Node in get_tree().get_nodes_in_group("enemies"):
 				if n is EnemyBase and (n as EnemyBase).enemy_role == "drose":
 					var dw: EnemyBase = n as EnemyBase
@@ -226,6 +233,11 @@ func _process(delta: float) -> void:
 				c.rotation.x = cos(_t * 22.0 + c.position.z * 4.0) * 0.12
 	if _cctv_overlay != null and _cctv_overlay.visible and _cctv_rec_label != null:
 		_cctv_rec_label.visible = fmod(_t, 1.0) < 0.65
+	if _cin_cam != null and _cin_shake_intensity > 0.001:
+		var sx: float = sin(_t * 47.0) * _cin_shake_intensity * 0.08
+		var sy: float = cos(_t * 53.0) * _cin_shake_intensity * 0.06
+		_cin_cam.global_position = _cin_base_cam_pos + Vector3(sx, sy, 0.0)
+		_cin_cam.look_at(_cin_cam_look_target, Vector3.UP)
 
 # ---------------------------------------------------------------------------
 # 1. FATHER ARRIVAL CINEMATIC (Entering through the Front Door)
@@ -425,18 +437,37 @@ func play_drose_weakened() -> void:
 	var seq: Tween = _active_seq
 	seq.tween_callback(func() -> void:
 		_macabre_cut()
+		_play_sfx(_sfx_rumble, -1.0)
 		_play_sfx(_sfx_spirit, -1.5)
-		_play_sfx(_sfx_rumble, -2.0)
-		_set_cam_look(Vector3(-4.2, 1.48, 3.6), Vector3(-4.2, 1.25, 6.2))
+		_set_cam_look(Vector3(-4.2, 1.50, 3.2), Vector3(-4.2, 1.18, 6.2))
 		_set_subtitle("")
+		_cin_shake_intensity = 0.65
 		if is_instance_valid(drose):
-			drose.look_at(Vector3(-4.2, 0.0, 3.6), Vector3.UP)
+			drose.look_at(Vector3(-4.2, 0.0, 3.2), Vector3.UP)
 			drose.play_weakened_dissolve()
+		var tw_cam: Tween = create_tween()
+		tw_cam.tween_method(func(w: float) -> void:
+			_cin_base_cam_pos = Vector3(-4.2, 1.50, 3.2).lerp(Vector3(-4.2, 1.28, 4.15), w)
+			_cin_cam_look_target = Vector3(-4.2, 1.18, 6.2).lerp(Vector3(-4.2, 0.96, 6.2), w)
+			if _cin_shake_intensity <= 0.001:
+				_cin_cam.global_position = _cin_base_cam_pos
+				_cin_cam.look_at(_cin_cam_look_target, Vector3.UP)
+		, 0.0, 1.0, 3.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		var tw_sh: Tween = create_tween()
+		tw_sh.tween_property(self, "_cin_shake_intensity", 0.0, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	)
-	seq.tween_property(_fade_rect, "color:a", 0.0, 0.38)
-	seq.tween_interval(2.6)
+	seq.tween_property(_fade_rect, "color:a", 0.0, 0.35)
+	seq.tween_interval(1.15)
+	seq.tween_callback(func() -> void:
+		_play_sfx(_sfx_shatter, -4.5)
+		_cin_shake_intensity = 0.32
+		var tw_sh2: Tween = create_tween()
+		tw_sh2.tween_property(self, "_cin_shake_intensity", 0.0, 0.55)
+	)
+	seq.tween_interval(2.55)
 	seq.tween_property(_fade_rect, "color:a", 1.0, 0.4)
 	seq.tween_callback(func() -> void:
+		_cin_shake_intensity = 0.0
 		if is_instance_valid(drose):
 			drose.set_physics_process(true)
 			drose.apply_weakened_stun(5.0)
@@ -860,6 +891,8 @@ func _begin_cutscene() -> void:
 
 func _end_cutscene() -> void:
 	_is_playing = false
+	_cin_shake_intensity = 0.0
+	_cleanup_temp_nodes()
 	_active_seq = null
 	_active_cutscene_id = ""
 	_skip_context.clear()
@@ -877,8 +910,16 @@ func _end_cutscene() -> void:
 		GameManager.set_game_state(GameManager.GameState.PLAYING)
 
 func _set_cam_look(cam_pos: Vector3, target_pos: Vector3) -> void:
+	_cin_base_cam_pos = cam_pos
+	_cin_cam_look_target = target_pos
 	_cin_cam.global_position = cam_pos
 	_cin_cam.look_at(target_pos, Vector3.UP)
+
+func _cleanup_temp_nodes() -> void:
+	for n: Node in _cin_temp_nodes:
+		if is_instance_valid(n):
+			n.queue_free()
+	_cin_temp_nodes.clear()
 
 func _set_subtitle(txt: String) -> void:
 	if _subtitle_label != null:
@@ -1259,35 +1300,66 @@ func play_drose_banishment() -> void:
 	_active_seq = create_tween()
 	var seq: Tween = _active_seq
 
-	# Toma 1: El Libro del Ritual arde en la chimenea
+	# Toma 1 (0.0 - 3.1s): El Libro del Ritual cae sobre los leños y arde en la chimenea
 	seq.tween_callback(func() -> void:
-		_set_cam_look(Vector3(-6.8, 1.05, 6.2), Vector3(-6.8, 0.55, 8.6))
+		_set_cam_look(Vector3(-6.8, 1.12, 5.9), Vector3(-6.8, 0.42, 8.55))
 		_play_sfx(_sfx_spirit, -2.0)
+		_spawn_burning_ritual_book(house, Vector3(-6.8, 0.28, 8.48))
 		if ember_light != null:
-			ember_light.light_energy = 4.5
-		_spawn_electrical_sparks(house, Vector3(-6.8, 0.45, 8.45))
+			var tw_el: Tween = create_tween()
+			tw_el.tween_property(ember_light, "light_energy", 5.0, 0.9).set_trans(Tween.TRANS_SINE)
+		var tw_c1: Tween = create_tween()
+		tw_c1.tween_method(func(w: float) -> void:
+			_cin_base_cam_pos = Vector3(-6.8, 1.12, 5.9).lerp(Vector3(-6.8, 0.92, 6.75), w)
+			_cin_cam_look_target = Vector3(-6.8, 0.42, 8.55)
+			_cin_cam.global_position = _cin_base_cam_pos
+			_cin_cam.look_at(_cin_cam_look_target, Vector3.UP)
+		, 0.0, 1.0, 2.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_spawn_electrical_sparks(house, Vector3(-6.8, 0.42, 8.45))
 		_set_subtitle("")
 	)
-	seq.tween_property(_fade_rect, "color:a", 0.0, 0.5)
-	seq.tween_interval(2.6)
+	seq.tween_property(_fade_rect, "color:a", 0.0, 0.45)
+	seq.tween_interval(2.65)
 
-	# Toma 2: Drosé se desvanece en la sala
+	# Toma 2 (3.1 - 8.0s): Derrota, agonía y desvanecimiento progresivo de Drosé
 	seq.tween_callback(func() -> void:
 		_macabre_cut()
-		_set_cam_look(Vector3(-3.8, 1.48, 3.4), Vector3(-5.4, 1.25, 5.8))
+		_play_sfx(_sfx_rumble, -1.0)
+		_play_sfx(_sfx_spirit, -1.5)
+		_set_cam_look(Vector3(-3.6, 1.28, 3.3), Vector3(-5.4, 1.15, 5.8))
+		_cin_shake_intensity = 0.42
 		if not drose_nodes.is_empty() and is_instance_valid(drose_nodes[0]):
-			var d: Node3D = drose_nodes[0] as Node3D
+			var d: EnemyBase = drose_nodes[0] as EnemyBase
 			d.global_position = Vector3(-5.4, 0.0, 5.8)
-			d.look_at(Vector3(-3.8, 0.0, 3.4), Vector3.UP)
-			var tw_d: Tween = create_tween().set_parallel(true)
-			tw_d.tween_property(d, "scale", Vector3(0.05, 2.2, 0.05), 2.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw_d.tween_property(d, "position:y", 1.8, 2.1).set_trans(Tween.TRANS_SINE)
+			d.look_at(Vector3(-3.6, 0.0, 3.3), Vector3.UP)
+			d.play_banishment_death()
+		var tw_c2: Tween = create_tween()
+		tw_c2.tween_method(func(w: float) -> void:
+			_cin_base_cam_pos = Vector3(-3.6, 1.28, 3.3).lerp(Vector3(-4.2, 1.36, 4.1), w)
+			_cin_cam_look_target = Vector3(-5.4, 1.15, 5.8).lerp(Vector3(-5.4, 1.08, 5.8), w)
+			if _cin_shake_intensity <= 0.001:
+				_cin_cam.global_position = _cin_base_cam_pos
+				_cin_cam.look_at(_cin_cam_look_target, Vector3.UP)
+		, 0.0, 1.0, 4.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		_set_subtitle("")
 	)
-	seq.tween_interval(2.6)
-
-	# Toma 3: Vuelve la luz y escapa a la cinemática normal SIN Drosé en la ventana
+	seq.tween_interval(1.6)
 	seq.tween_callback(func() -> void:
+		_play_sfx(_sfx_shatter, -4.0)
+		_cin_shake_intensity = 0.68
+	)
+	seq.tween_interval(1.4)
+	seq.tween_callback(func() -> void:
+		var tw_sh: Tween = create_tween()
+		tw_sh.tween_property(self, "_cin_shake_intensity", 0.0, 1.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	)
+	seq.tween_interval(1.9)
+
+	# Toma 3 (8.0 - 10.4s): Vuelve la luz y escapa a la cinemática normal SIN Drosé en la ventana
+	seq.tween_callback(func() -> void:
+		_cin_shake_intensity = 0.0
+		_cleanup_temp_nodes()
+		_set_cam_look(Vector3(-3.2, 1.55, 2.8), Vector3(-5.6, 1.2, 6.0))
 		for dn: Node in drose_nodes:
 			if is_instance_valid(dn):
 				dn.queue_free()
@@ -1297,11 +1369,101 @@ func play_drose_banishment() -> void:
 			ember_light.light_energy = 0.85
 		_set_subtitle("")
 	)
-	seq.tween_interval(2.2)
+	seq.tween_interval(2.0)
 	seq.tween_property(_fade_rect, "color:a", 1.0, 0.65)
 	seq.tween_callback(func() -> void:
 		get_tree().change_scene_to_file("res://scenes/ui/EscapeCinematic.tscn")
 	)
+
+func _spawn_burning_ritual_book(parent: Node, origin: Vector3) -> void:
+	var root: Node3D = Node3D.new()
+	root.name = "BurningRitualBookTemp"
+	root.position = origin + Vector3(0.0, 0.85, -0.18)
+	parent.add_child(root)
+	_cin_temp_nodes.append(root)
+
+	# Book cover & glowing crimson sigil
+	var cover: MeshInstance3D = MeshInstance3D.new()
+	var cbm: BoxMesh = BoxMesh.new()
+	cbm.size = Vector3(0.32, 0.065, 0.38)
+	cover.mesh = cbm
+	var cmat: StandardMaterial3D = StandardMaterial3D.new()
+	cmat.albedo_color = Color(0.08, 0.04, 0.04, 1.0)
+	cmat.roughness = 0.85
+	cover.material_override = cmat
+	root.add_child(cover)
+
+	var sigil: MeshInstance3D = MeshInstance3D.new()
+	var sbm: BoxMesh = BoxMesh.new()
+	sbm.size = Vector3(0.14, 0.015, 0.18)
+	sigil.mesh = sbm
+	var smat: StandardMaterial3D = StandardMaterial3D.new()
+	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smat.albedo_color = Color(1.0, 0.18, 0.06, 1.0)
+	smat.emission_enabled = true
+	smat.emission = Color(1.0, 0.15, 0.04, 1.0)
+	smat.emission_energy_multiplier = 3.5
+	sigil.material_override = smat
+	sigil.position = Vector3(0.0, 0.036, 0.0)
+	root.add_child(sigil)
+
+	# Animated 3D flame cones
+	var flame_colors: Array[Color] = [
+		Color(1.0, 0.42, 0.08, 0.92),
+		Color(1.0, 0.72, 0.18, 0.88),
+		Color(0.95, 0.18, 0.06, 0.85)
+	]
+	for i: int in range(3):
+		var fl: MeshInstance3D = MeshInstance3D.new()
+		var cm: CylinderMesh = CylinderMesh.new()
+		cm.top_radius = 0.02
+		cm.bottom_radius = 0.16 - float(i) * 0.03
+		cm.height = 0.58 - float(i) * 0.10
+		cm.radial_segments = 8
+		fl.mesh = cm
+		var fmat: StandardMaterial3D = StandardMaterial3D.new()
+		fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fmat.albedo_color = flame_colors[i]
+		fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fl.material_override = fmat
+		fl.position = Vector3(float(i - 1) * 0.08, 0.24, 0.0)
+		fl.scale = Vector3(0.2, 0.1, 0.2)
+		root.add_child(fl)
+		var tw_f: Tween = create_tween()
+		tw_f.tween_interval(0.38)
+		tw_f.tween_property(fl, "scale", Vector3(1.1, 1.35, 1.1), 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw_f.tween_property(fl, "scale", Vector3(0.88, 1.65, 0.88), 0.45)
+		tw_f.tween_property(fl, "scale", Vector3(1.22, 1.25, 1.22), 0.45)
+
+	# Drop book into logs & char it
+	var tw_b: Tween = create_tween()
+	tw_b.tween_property(root, "position", origin, 0.42).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw_b.parallel().tween_property(root, "rotation_degrees", Vector3(8.0, 22.0, -6.0), 0.42)
+	tw_b.tween_property(cmat, "albedo_color", Color(0.02, 0.015, 0.015, 1.0), 1.6)
+	tw_b.parallel().tween_property(smat, "emission_energy_multiplier", 6.5, 1.2)
+
+	# Rising fire embers & dark smoke
+	var fire_p: CPUParticles3D = CPUParticles3D.new()
+	fire_p.position = origin + Vector3(0.0, 0.08, 0.0)
+	fire_p.amount = 34
+	fire_p.lifetime = 1.2
+	var pm: BoxMesh = BoxMesh.new()
+	pm.size = Vector3(0.04, 0.04, 0.04)
+	var pmat: StandardMaterial3D = StandardMaterial3D.new()
+	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pmat.albedo_color = Color(1.0, 0.48, 0.12, 1.0)
+	pm.material = pmat
+	fire_p.mesh = pm
+	fire_p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	fire_p.emission_box_extents = Vector3(0.28, 0.05, 0.22)
+	fire_p.direction = Vector3(0.0, 1.0, 0.0)
+	fire_p.spread = 28.0
+	fire_p.gravity = Vector3(0.0, 1.8, 0.0)
+	fire_p.initial_velocity_min = 0.6
+	fire_p.initial_velocity_max = 1.6
+	parent.add_child(fire_p)
+	fire_p.emitting = true
+	_cin_temp_nodes.append(fire_p)
 
 func _spawn_urn_shards(parent: Node, origin: Vector3) -> void:
 	var shard_mat: StandardMaterial3D = StandardMaterial3D.new()

@@ -580,7 +580,7 @@ func _build_detailed_person(cloth: Color, skin: Color, hair: Color, seated: bool
 	for side: float in [-1.0, 1.0]:
 		_add_cyl(p, 0.058, 0.56, cmat, Vector3(side * 0.26, base_y + 0.72, 0.0))
 	if has_apron:
-		_add_box(p, Vector3(0.36, 0.60, 0.03), Vector3(0.0, base_y + 0.66, -0.14), _make_mat(Color(0.58, 0.52, 0.44, 1.0), 0.95))
+		_add_box(p, Vector3(0.36, 0.60, 0.03), Vector3(0.0, base_y + 0.66, -0.148), _make_mat(Color(0.58, 0.52, 0.44, 1.0), 0.95))
 	_add_sphere(p, 0.135, smat, Vector3(0.0, base_y + 1.24, 0.0))
 	if hair_style == "long":
 		_add_sphere(p, 0.145, hmat, Vector3(0.0, base_y + 1.28, 0.02))

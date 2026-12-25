@@ -62,15 +62,15 @@ func _build_secret_bookshelf_and_blocker() -> void:
 	# Blocks the wall opening until Drose drops the book and swings the shelf open
 	_passage_blocker = StaticBody3D.new()
 	_passage_blocker.name = "RitualPassageBlocker"
-	_passage_blocker.position = Vector3(-4.2, 1.0, 9.15)
+	_passage_blocker.position = Vector3(-4.2, 1.18, 9.15)
 	var bcol: CollisionShape3D = CollisionShape3D.new()
 	var bbox: BoxShape3D = BoxShape3D.new()
-	bbox.size = Vector3(1.2, 2.05, 0.34)
+	bbox.size = Vector3(1.2, 2.36, 0.34)
 	bcol.shape = bbox
 	_passage_blocker.add_child(bcol)
 	var bmesh: MeshInstance3D = MeshInstance3D.new()
 	var bm: BoxMesh = BoxMesh.new()
-	bm.size = Vector3(1.50, 2.36, 0.30)
+	bm.size = Vector3(1.50, 2.36, 0.26)
 	bmesh.mesh = bm
 	bmesh.material_override = _make_mat(Color(0.05, 0.04, 0.035, 1.0), 0.95)
 	_passage_blocker.add_child(bmesh)
@@ -96,9 +96,9 @@ func _build_room_architecture() -> void:
 		dup.albedo_color = Color(0.28, 0.25, 0.26, 1.0)
 		stone_mat = dup
 
-	# Floor & Ceiling
+	# Floor & Ceiling (ceiling stays strictly behind GroundSouthWall at z >= 9.30)
 	_add_solid_box("Floor", Vector3(-5.1, -0.14, 12.15), Vector3(5.8, 0.28, 6.3), stone_mat)
-	_add_solid_box("Ceiling", Vector3(-5.1, 3.34, 12.15), Vector3(5.8, 0.28, 6.3), stone_mat)
+	_add_solid_box("Ceiling", Vector3(-5.1, 3.34, 12.30), Vector3(5.8, 0.28, 6.0), stone_mat)
 	# Perimeter walls
 	_add_solid_box("SouthWall", Vector3(-5.1, 1.6, 15.2), Vector3(5.8, 3.2, 0.3), stone_mat)
 	_add_solid_box("WestWall", Vector3(-7.9, 1.6, 12.15), Vector3(0.3, 3.2, 6.2), stone_mat)

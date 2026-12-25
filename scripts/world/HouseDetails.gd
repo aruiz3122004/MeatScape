@@ -39,9 +39,8 @@ func _ready() -> void:
 	_spawn_doorway(Vector3(-3.0, 3.6, -4.0), 1.6, 2.4, true)
 	_spawn_doorway(Vector3(2.5, 3.6, 5.2), 1.6, 2.4, true)
 	# Threshold slab bridging the floor gap under the patio doorway (GroundCSG
-	# slab ends at x=11.0, PatioFloor starts at x=11.3) so both collision and
-	# the baked navmesh connect the ground floor to the patio.
-	_spawn_threshold(Vector3(11.15, 0.0, -3.5), Vector3(0.6, 0.26, 1.9))
+	# slab ends at x=11.0, PatioFloor starts at x=11.3) cleanly without overlapping either floor.
+	_spawn_threshold(Vector3(11.15, 0.0, -3.5), Vector3(0.30, 0.28, 1.66))
 
 	# 5 Extra Live Wall Clocks (plus Living Room clock in scene = 6 live clocks)
 	_spawn(CLOCK_SCENE, Vector3(-6.5, 2.35, -8.96), Vector3(0.0, 180.0, 0.0))
@@ -203,17 +202,22 @@ func _apply_render_polish_and_perf() -> void:
 				tile_node.size.y += 0.016
 		for csg_group: Node in arch_node.get_children():
 			var in_basement: bool = (csg_group.name == "BasementCSG")
-			for child: Node in csg_group.get_children():
-				if child is CSGBox3D:
-					var box: CSGBox3D = child as CSGBox3D
-					if box.operation == CSGShape3D.OPERATION_SUBTRACTION and box.material == null:
-						var cut_name: String = box.name
-						if in_basement or cut_name.contains("Patio"):
-							box.material = CONCRETE_MAT
-						elif cut_name.contains("Stair") or cut_name.contains("BasementCut"):
-							box.material = WOOD_MAT
-						else:
-							box.material = WALLPAPER_MAT
+			_assign_csg_subtraction_materials(csg_group, in_basement)
+
+func _assign_csg_subtraction_materials(node: Node, in_basement: bool) -> void:
+	for child: Node in node.get_children():
+		if child is CSGBox3D:
+			var box: CSGBox3D = child as CSGBox3D
+			if box.operation == CSGShape3D.OPERATION_SUBTRACTION and box.material == null:
+				var cut_name: String = box.name
+				if in_basement or cut_name.contains("Patio"):
+					box.material = CONCRETE_MAT
+				elif cut_name.contains("Stair") or cut_name.contains("BasementCut"):
+					box.material = WOOD_MAT
+				else:
+					box.material = WALLPAPER_MAT
+		if child.get_child_count() > 0:
+			_assign_csg_subtraction_materials(child, in_basement)
 
 func _spawn(scene: PackedScene, pos: Vector3, rot_deg: Vector3) -> void:
 	var inst: Node3D = scene.instantiate() as Node3D
@@ -281,34 +285,40 @@ func _spawn_secret_machete_rack() -> void:
 func _spawn_doorway(pos: Vector3, width: float, height: float, along_z: bool) -> void:
 	var root: Node3D = Node3D.new()
 	root.position = pos
+	var inset: float = 0.025
 	var thickness: float = 0.12
-	var depth: float = 0.34
+	var depth: float = 0.36 if absf(pos.x) > 10.0 else 0.32
 	var hw: float = width * 0.5
+	var jamb_height: float = height - inset
+	var lintel_width: float = width + (thickness - inset) * 2.0
+
+	var frame_mat: StandardMaterial3D = WOOD_MAT.duplicate() as StandardMaterial3D
+	frame_mat.albedo_color = Color(0.70, 0.66, 0.62, 1.0)
 
 	var jamb_mesh: BoxMesh = BoxMesh.new()
-	jamb_mesh.size = Vector3(depth, height, thickness) if along_z else Vector3(thickness, height, depth)
+	jamb_mesh.size = Vector3(depth, jamb_height, thickness) if along_z else Vector3(thickness, jamb_height, depth)
 	var lintel_mesh: BoxMesh = BoxMesh.new()
-	lintel_mesh.size = Vector3(depth, thickness, width + thickness * 2.0) if along_z else Vector3(width + thickness * 2.0, thickness, depth)
+	lintel_mesh.size = Vector3(depth, thickness, lintel_width) if along_z else Vector3(lintel_width, thickness, depth)
 
 	for s: float in [-1.0, 1.0]:
 		var jamb: MeshInstance3D = MeshInstance3D.new()
 		jamb.mesh = jamb_mesh
-		jamb.material_override = WOOD_MAT
-		jamb.position = Vector3(0.0, height * 0.5, s * (hw + thickness * 0.5)) if along_z else Vector3(s * (hw + thickness * 0.5), height * 0.5, 0.0)
+		jamb.material_override = frame_mat
+		jamb.position = Vector3(0.0, jamb_height * 0.5, s * (hw + thickness * 0.5 - inset)) if along_z else Vector3(s * (hw + thickness * 0.5 - inset), jamb_height * 0.5, 0.0)
 		root.add_child(jamb)
 
 	var lintel: MeshInstance3D = MeshInstance3D.new()
 	lintel.mesh = lintel_mesh
-	lintel.material_override = WOOD_MAT
-	lintel.position = Vector3(0.0, height + thickness * 0.5, 0.0)
+	lintel.material_override = frame_mat
+	lintel.position = Vector3(0.0, height + thickness * 0.5 - inset, 0.0)
 	root.add_child(lintel)
 	add_child(root)
 
 	# Interactive solid paneled wooden door leaf inside the frame
 	var door_inst: RoomDoor = ROOM_DOOR_SCENE.instantiate() as RoomDoor
 	if door_inst != null:
-		door_inst.door_width = width - 0.04
-		door_inst.door_height = height - 0.02
+		door_inst.door_width = width - inset * 2.0 - 0.015
+		door_inst.door_height = height - inset - 0.01
 		door_inst.position = pos
 		door_inst.rotation_degrees.y = 90.0 if along_z else 0.0
 		add_child(door_inst)
@@ -326,8 +336,15 @@ func _spawn_threshold(top_center: Vector3, sz: Vector3) -> void:
 	var bm: BoxMesh = BoxMesh.new()
 	bm.size = sz
 	mi.mesh = bm
-	mi.material_override = METAL_MAT
+	mi.material_override = CONCRETE_MAT
 	body.add_child(mi)
+	var trim: MeshInstance3D = MeshInstance3D.new()
+	var tm: BoxMesh = BoxMesh.new()
+	tm.size = Vector3(0.28, 0.014, 1.60)
+	trim.mesh = tm
+	trim.material_override = WOOD_MAT
+	trim.position = Vector3(0.0, sz.y * 0.5 + 0.007, 0.0)
+	body.add_child(trim)
 	add_child(body)
 
 func _spawn_crate(pos: Vector3, sz: Vector3) -> void:

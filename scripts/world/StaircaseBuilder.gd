@@ -68,13 +68,13 @@ func _build_staircase() -> void:
 		)
 		add_child(tread)
 
-	# Visual top landing bridge (exact flush top at y = rise_height)
+	# Visual top landing bridge (only spans the 0.10m gap between top step and upper floor CSG cut to avoid Z-fighting)
 	var landing_mesh_res: BoxMesh = BoxMesh.new()
-	landing_mesh_res.size = Vector3(stair_width, 0.28, top_landing_depth)
+	landing_mesh_res.size = Vector3(stair_width, 0.276, 0.105)
 	var landing_mesh: MeshInstance3D = MeshInstance3D.new()
 	landing_mesh.mesh = landing_mesh_res
 	landing_mesh.material_override = WOOD_MAT
-	landing_mesh.position = Vector3(0.0, rise_height - 0.14, z_top - top_landing_depth * 0.5)
+	landing_mesh.position = Vector3(0.0, rise_height - 0.14, z_top - 0.0525)
 	add_child(landing_mesh)
 
 	# Visual corner posts and sloped handrails (non-colliding so entry/exit never snags)

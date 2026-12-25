@@ -208,6 +208,31 @@ var _death_tween: Tween = null
 var _eye_meshes: Array[MeshInstance3D] = []
 var _drose_detach_parts: Array[MeshInstance3D] = []
 var _drose_body_mat: StandardMaterial3D = null
+var _drose_limb_mat: StandardMaterial3D = null
+var _drose_head_mat: StandardMaterial3D = null
+var _drose_tendril_mat: StandardMaterial3D = null
+var _drose_eye_mat: StandardMaterial3D = null
+var _drose_crack_mat: StandardMaterial3D = null
+var _drose_hips: Node3D = null
+var _drose_spine: Node3D = null
+var _drose_neck: Node3D = null
+var _drose_head: Node3D = null
+var _drose_jaw: MeshInstance3D = null
+var _drose_leg_l: Node3D = null
+var _drose_leg_r: Node3D = null
+var _drose_knee_l: Node3D = null
+var _drose_knee_r: Node3D = null
+var _drose_arm_l: Node3D = null
+var _drose_arm_r: Node3D = null
+var _drose_elbow_l: Node3D = null
+var _drose_elbow_r: Node3D = null
+var _drose_tendrils: Array[MeshInstance3D] = []
+var _drose_wisps: Array[Node3D] = []
+var _drose_crack_meshes: Array[MeshInstance3D] = []
+var _drose_smoke_particles: CPUParticles3D = null
+var _drose_ember_particles: CPUParticles3D = null
+var _drose_anim_tween: Tween = null
+var _drose_cinematic_override: bool = false
 var _drose_pending_enraged: bool = false
 var _drose_weakened_flicker: bool = false
 var _cohesion_timer: float = 0.0
@@ -669,15 +694,20 @@ func _physics_process(delta: float) -> void:
 		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
 		if _hit_flash_timer <= 0.0:
 			_set_hit_flash(false)
+	if _drose_cinematic_override:
+		velocity = Vector3.ZERO
+		return
 	if _hit_anim_timer > 0.0:
 		_hit_anim_timer = maxf(0.0, _hit_anim_timer - delta)
-		if visual != null:
-			var max_t: float = 5.0 if enemy_role == "drose" else 2.0
+		if visual != null and enemy_role != "drose":
+			var max_t: float = 2.0
 			var ratio: float = clampf(_hit_anim_timer / max_t, 0.0, 1.0)
 			var tremble: float = sin(_hit_anim_timer * 14.0) * 0.12 * ratio
 			visual.rotation.x = 0.34 * ratio + tremble
 			visual.rotation.z = cos(_hit_anim_timer * 9.0) * 0.24 * ratio
 			visual.position.y = -0.06 * ratio
+		elif enemy_role == "drose":
+			_update_drose_stun_recovery(delta)
 		_idle_move(delta)
 		if _hit_anim_timer <= 0.0:
 			if visual != null:
@@ -696,9 +726,8 @@ func _physics_process(delta: float) -> void:
 				_time_since_seen = 0.0
 				_enter_chase(true)
 		return
-	if _drose_weakened_flicker and _drose_body_mat != null:
-		var fl: float = 0.50 + 0.18 * sin(float(Time.get_ticks_msec()) * 0.018)
-		_drose_body_mat.albedo_color.a = fl
+	if _drose_weakened_flicker and enemy_role == "drose":
+		_update_drose_weakened_fx(delta)
 	if _flinch_timer > 0.0:
 		_flinch_timer = maxf(0.0, _flinch_timer - delta)
 		if visual != null:
@@ -1690,74 +1719,492 @@ func _build_visual() -> void:
 
 func _build_drose_visual() -> void:
 	_drose_detach_parts.clear()
-	_drose_body_mat = _make_mat(Color(0.01, 0.01, 0.015, 1.0), 0.98)
-	var shadow_mat: StandardMaterial3D = _drose_body_mat
-	var wisp_mat: StandardMaterial3D = StandardMaterial3D.new()
-	wisp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	wisp_mat.albedo_color = Color(0.015, 0.01, 0.018, 0.72)
-	wisp_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var eye_mat: StandardMaterial3D = StandardMaterial3D.new()
-	eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	eye_mat.albedo_color = Color(1.0, 0.06, 0.04, 1.0)
-	eye_mat.emission_enabled = true
-	eye_mat.emission = Color(1.0, 0.06, 0.04, 1.0)
-	eye_mat.emission_energy_multiplier = 4.2
+	_drose_tendrils.clear()
+	_drose_wisps.clear()
+	_drose_crack_meshes.clear()
+	_drose_cinematic_override = false
 
-	# Tall slender pitch-black silhouette (2.02m)
-	for side: float in [-1.0, 1.0]:
-		var leg_mi: MeshInstance3D = _add_part(visual, _make_capsule(0.088, 0.96), shadow_mat, Vector3(side * 0.13, 0.48, 0.0))
-		if side < 0.0:
-			_drose_detach_parts.append(leg_mi)
-	_add_part(visual, _make_capsule(0.24, 0.86), shadow_mat, Vector3(0.0, 1.32, 0.0))
-	var shoulder_mi: MeshInstance3D = _add_part(visual, _make_box(Vector3(0.62, 0.24, 0.34)), shadow_mat, Vector3(0.0, 1.62, 0.0))
+	_drose_body_mat = _make_mat(Color(0.012, 0.010, 0.016, 1.0), 0.96)
+	_drose_limb_mat = _make_mat(Color(0.010, 0.008, 0.014, 1.0), 0.96)
+	_drose_head_mat = _make_mat(Color(0.012, 0.010, 0.016, 1.0), 0.94)
+	_drose_tendril_mat = StandardMaterial3D.new()
+	_drose_tendril_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_drose_tendril_mat.albedo_color = Color(0.015, 0.01, 0.018, 0.78)
+	_drose_tendril_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	_drose_eye_mat = StandardMaterial3D.new()
+	_drose_eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_drose_eye_mat.albedo_color = Color(1.0, 0.07, 0.04, 1.0)
+	_drose_eye_mat.emission_enabled = true
+	_drose_eye_mat.emission = Color(1.0, 0.06, 0.04, 1.0)
+	_drose_eye_mat.emission_energy_multiplier = 4.2
+
+	_drose_crack_mat = StandardMaterial3D.new()
+	_drose_crack_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_drose_crack_mat.albedo_color = Color(1.0, 0.24, 0.08, 1.0)
+	_drose_crack_mat.emission_enabled = true
+	_drose_crack_mat.emission = Color(1.0, 0.18, 0.04, 1.0)
+	_drose_crack_mat.emission_energy_multiplier = 0.0
+	_drose_crack_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	# Articulated skeleton hierarchy
+	_drose_hips = Node3D.new()
+	_drose_hips.name = "DroseHips"
+	_drose_hips.position = Vector3(0.0, 0.96, 0.0)
+	visual.add_child(_drose_hips)
+
+	# Pelvis mass
+	_add_part(_drose_hips, _make_capsule(0.18, 0.26), _drose_body_mat, Vector3(0.0, 0.0, 0.0))
+
+	# Legs with hip & knee pivots
+	_drose_leg_l = Node3D.new()
+	_drose_leg_l.position = Vector3(-0.13, -0.02, 0.0)
+	_drose_hips.add_child(_drose_leg_l)
+	_add_part(_drose_leg_l, _make_capsule(0.082, 0.48), _drose_limb_mat, Vector3(0.0, -0.24, 0.0))
+	_drose_knee_l = Node3D.new()
+	_drose_knee_l.position = Vector3(0.0, -0.46, 0.0)
+	_drose_leg_l.add_child(_drose_knee_l)
+	_add_part(_drose_knee_l, _make_capsule(0.068, 0.50), _drose_limb_mat, Vector3(0.0, -0.24, 0.0))
+
+	_drose_leg_r = Node3D.new()
+	_drose_leg_r.position = Vector3(0.13, -0.02, 0.0)
+	_drose_hips.add_child(_drose_leg_r)
+	_add_part(_drose_leg_r, _make_capsule(0.082, 0.48), _drose_limb_mat, Vector3(0.0, -0.24, 0.0))
+	_drose_knee_r = Node3D.new()
+	_drose_knee_r.position = Vector3(0.0, -0.46, 0.0)
+	_drose_leg_r.add_child(_drose_knee_r)
+	_add_part(_drose_knee_r, _make_capsule(0.068, 0.50), _drose_limb_mat, Vector3(0.0, -0.24, 0.0))
+
+	# Spine & torso
+	_drose_spine = Node3D.new()
+	_drose_spine.name = "DroseSpine"
+	_drose_spine.position = Vector3(0.0, 0.12, 0.0)
+	_drose_hips.add_child(_drose_spine)
+	_add_part(_drose_spine, _make_capsule(0.22, 0.58), _drose_body_mat, Vector3(0.0, 0.28, 0.0))
+	var shoulder_mi: MeshInstance3D = _add_part(_drose_spine, _make_box(Vector3(0.62, 0.22, 0.34)), _drose_body_mat, Vector3(0.0, 0.56, 0.0))
 	_drose_detach_parts.append(shoulder_mi)
-	# Long clawed arms (detachable when all 7 ritual candles are extinguished)
-	for side: float in [-1.0, 1.0]:
-		var arm_mi: MeshInstance3D = _add_part(visual, _make_capsule(0.062, 0.84), shadow_mat, Vector3(side * 0.34, 1.24, -0.04), Vector3(12.0, 0.0, side * -6.0))
-		_drose_detach_parts.append(arm_mi)
-		for claw: int in range(-1, 2):
-			var claw_mi: MeshInstance3D = _add_part(visual, _make_box(Vector3(0.02, 0.14, 0.02)), shadow_mat, Vector3(side * 0.36 + float(claw) * 0.032, 0.78, -0.10), Vector3(24.0, 0.0, 0.0))
-			_drose_detach_parts.append(claw_mi)
-	# Neck & head
-	_add_part(visual, _make_cylinder(0.065, 0.08, 0.14), shadow_mat, Vector3(0.0, 1.74, 0.0))
-	_add_part(visual, _make_sphere(0.16), shadow_mat, Vector3(0.0, 1.90, 0.0))
+
+	# Glowing crimson/orange fractures embedded in torso & shoulders (revealed when weakened/banished)
+	var crack_specs: Array[Dictionary] = [
+		{ "pos": Vector3(-0.04, 0.38, -0.205), "sz": Vector3(0.022, 0.34, 0.018), "rot": Vector3(0.0, 0.0, 18.0) },
+		{ "pos": Vector3(0.07, 0.32, -0.205), "sz": Vector3(0.018, 0.26, 0.018), "rot": Vector3(0.0, 0.0, -24.0) },
+		{ "pos": Vector3(0.0, 0.50, -0.195), "sz": Vector3(0.28, 0.018, 0.018), "rot": Vector3(0.0, 0.0, 8.0) },
+		{ "pos": Vector3(-0.22, 0.56, -0.165), "sz": Vector3(0.018, 0.18, 0.018), "rot": Vector3(0.0, 0.0, 32.0) },
+		{ "pos": Vector3(0.22, 0.54, -0.165), "sz": Vector3(0.018, 0.18, 0.018), "rot": Vector3(0.0, 0.0, -28.0) },
+		{ "pos": Vector3(0.0, 0.34, 0.205), "sz": Vector3(0.020, 0.32, 0.018), "rot": Vector3(0.0, 0.0, -14.0) },
+	]
+	for cs: Dictionary in crack_specs:
+		var cmi: MeshInstance3D = _add_part(_drose_spine, _make_box(cs["sz"] as Vector3), _drose_crack_mat, cs["pos"] as Vector3, cs["rot"] as Vector3)
+		cmi.visible = false
+		_drose_crack_meshes.append(cmi)
+
+	# Arms with shoulder & elbow pivots + 3 curved claws per hand
+	_drose_arm_l = Node3D.new()
+	_drose_arm_l.position = Vector3(-0.34, 0.54, 0.0)
+	_drose_spine.add_child(_drose_arm_l)
+	var upper_arm_l: MeshInstance3D = _add_part(_drose_arm_l, _make_capsule(0.060, 0.42), _drose_limb_mat, Vector3(0.0, -0.20, 0.0), Vector3(0.0, 0.0, -5.0))
+	_drose_detach_parts.append(upper_arm_l)
+	_drose_elbow_l = Node3D.new()
+	_drose_elbow_l.position = Vector3(-0.02, -0.38, 0.0)
+	_drose_arm_l.add_child(_drose_elbow_l)
+	_add_part(_drose_elbow_l, _make_capsule(0.048, 0.42), _drose_limb_mat, Vector3(0.0, -0.20, 0.0))
+	for claw: int in range(-1, 2):
+		var cl: MeshInstance3D = _add_part(_drose_elbow_l, _make_box(Vector3(0.018, 0.14, 0.018)), _drose_limb_mat, Vector3(float(claw) * 0.028, -0.44, -0.02), Vector3(24.0, 0.0, float(claw) * 8.0))
+		_drose_detach_parts.append(cl)
+
+	_drose_arm_r = Node3D.new()
+	_drose_arm_r.position = Vector3(0.34, 0.54, 0.0)
+	_drose_spine.add_child(_drose_arm_r)
+	var upper_arm_r: MeshInstance3D = _add_part(_drose_arm_r, _make_capsule(0.060, 0.42), _drose_limb_mat, Vector3(0.0, -0.20, 0.0), Vector3(0.0, 0.0, 5.0))
+	_drose_detach_parts.append(upper_arm_r)
+	_drose_elbow_r = Node3D.new()
+	_drose_elbow_r.position = Vector3(0.02, -0.38, 0.0)
+	_drose_arm_r.add_child(_drose_elbow_r)
+	_add_part(_drose_elbow_r, _make_capsule(0.048, 0.42), _drose_limb_mat, Vector3(0.0, -0.20, 0.0))
+	for claw: int in range(-1, 2):
+		var cr: MeshInstance3D = _add_part(_drose_elbow_r, _make_box(Vector3(0.018, 0.14, 0.018)), _drose_limb_mat, Vector3(float(claw) * 0.028, -0.44, -0.02), Vector3(24.0, 0.0, float(claw) * 8.0))
+		_drose_detach_parts.append(cr)
+
+	# Neck, head & jaw
+	_drose_neck = Node3D.new()
+	_drose_neck.position = Vector3(0.0, 0.66, 0.0)
+	_drose_spine.add_child(_drose_neck)
+	_add_part(_drose_neck, _make_cylinder(0.060, 0.075, 0.14), _drose_head_mat, Vector3(0.0, 0.06, 0.0))
+	_drose_head = Node3D.new()
+	_drose_head.position = Vector3(0.0, 0.22, 0.0)
+	_drose_neck.add_child(_drose_head)
+	_add_part(_drose_head, _make_sphere(0.155), _drose_head_mat, Vector3.ZERO)
+	_drose_jaw = _add_part(_drose_head, _make_box(Vector3(0.13, 0.08, 0.12)), _drose_head_mat, Vector3(0.0, -0.10, -0.04))
+	var head_crack: MeshInstance3D = _add_part(_drose_head, _make_box(Vector3(0.014, 0.16, 0.014)), _drose_crack_mat, Vector3(0.0, 0.06, -0.148), Vector3(0.0, 0.0, 12.0))
+	head_crack.visible = false
+	_drose_crack_meshes.append(head_crack)
+
 	# Glowing crimson eyes
 	for side: float in [-1.0, 1.0]:
-		var eye_mi: MeshInstance3D = _add_part(visual, _make_sphere(0.028), eye_mat, Vector3(side * 0.062, 1.91, -0.145))
+		var eye_mi: MeshInstance3D = _add_part(_drose_head, _make_sphere(0.028), _drose_eye_mat, Vector3(side * 0.060, 0.02, -0.140))
 		_eye_meshes.append(eye_mi)
-	# Floating dark smoke wisps clinging to torso and shoulders
-	for i: int in range(6):
-		var ang: float = (TAU / 6.0) * float(i)
-		var r: float = 0.28 + float(i % 2) * 0.08
-		var wisp_mi: MeshInstance3D = _add_part(visual, _make_sphere(0.12 + float(i % 3) * 0.035), wisp_mat, Vector3(cos(ang) * r, 0.95 + float(i % 3) * 0.32, sin(ang) * r))
-		_drose_detach_parts.append(wisp_mi)
+
+	# Shadow tendrils clinging to shoulders, back and waist (detach and rise when weakened/banished)
+	var tendril_coords: Array[Dictionary] = [
+		{ "pos": Vector3(-0.28, 0.52, 0.16), "sz": Vector3(0.08, 0.34, 0.05), "rot": Vector3(-16.0, 0.0, 18.0) },
+		{ "pos": Vector3(0.28, 0.50, 0.16), "sz": Vector3(0.08, 0.36, 0.05), "rot": Vector3(-14.0, 0.0, -20.0) },
+		{ "pos": Vector3(-0.14, 0.34, 0.22), "sz": Vector3(0.07, 0.40, 0.05), "rot": Vector3(-20.0, 0.0, 10.0) },
+		{ "pos": Vector3(0.14, 0.30, 0.22), "sz": Vector3(0.07, 0.38, 0.05), "rot": Vector3(-22.0, 0.0, -12.0) },
+		{ "pos": Vector3(-0.24, 0.08, 0.12), "sz": Vector3(0.09, 0.46, 0.06), "rot": Vector3(-10.0, 0.0, 14.0) },
+		{ "pos": Vector3(0.24, 0.06, 0.12), "sz": Vector3(0.09, 0.44, 0.06), "rot": Vector3(-12.0, 0.0, -14.0) },
+	]
+	for td: Dictionary in tendril_coords:
+		var tmi: MeshInstance3D = _add_part(_drose_spine, _make_box(td["sz"] as Vector3), _drose_tendril_mat, td["pos"] as Vector3, td["rot"] as Vector3)
+		_drose_tendrils.append(tmi)
+
+	# 8 orbiting dark smoke wisps
+	for i: int in range(8):
+		var ang: float = (TAU / 8.0) * float(i)
+		var r: float = 0.32 + float(i % 2) * 0.10
+		var wisp_mi: MeshInstance3D = _add_part(visual, _make_sphere(0.095 + float(i % 3) * 0.028), _drose_tendril_mat, Vector3(cos(ang) * r, 0.85 + float(i % 4) * 0.28, sin(ang) * r))
+		_drose_wisps.append(wisp_mi)
+
+	# Smoke & ember particle emitters (no lights!)
+	_drose_smoke_particles = CPUParticles3D.new()
+	_drose_smoke_particles.name = "DroseSmoke"
+	_drose_smoke_particles.position = Vector3(0.0, 1.0, 0.0)
+	_drose_smoke_particles.amount = 28
+	_drose_smoke_particles.lifetime = 1.4
+	_drose_smoke_particles.emitting = false
+	var sm: SphereMesh = SphereMesh.new()
+	sm.radius = 0.11
+	sm.height = 0.22
+	sm.radial_segments = 8
+	sm.rings = 4
+	sm.material = _drose_tendril_mat
+	_drose_smoke_particles.mesh = sm
+	_drose_smoke_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_drose_smoke_particles.emission_box_extents = Vector3(0.28, 0.55, 0.24)
+	_drose_smoke_particles.direction = Vector3(0.0, 1.0, 0.0)
+	_drose_smoke_particles.spread = 32.0
+	_drose_smoke_particles.gravity = Vector3(0.0, 0.85, 0.0)
+	_drose_smoke_particles.initial_velocity_min = 0.35
+	_drose_smoke_particles.initial_velocity_max = 1.15
+	visual.add_child(_drose_smoke_particles)
+
+	_drose_ember_particles = CPUParticles3D.new()
+	_drose_ember_particles.name = "DroseEmbers"
+	_drose_ember_particles.position = Vector3(0.0, 1.05, 0.0)
+	_drose_ember_particles.amount = 24
+	_drose_ember_particles.lifetime = 1.1
+	_drose_ember_particles.emitting = false
+	var em: BoxMesh = BoxMesh.new()
+	em.size = Vector3(0.032, 0.032, 0.032)
+	var emat: StandardMaterial3D = StandardMaterial3D.new()
+	emat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	emat.albedo_color = Color(1.0, 0.38, 0.08, 1.0)
+	emat.emission_enabled = true
+	emat.emission = Color(1.0, 0.30, 0.05, 1.0)
+	emat.emission_energy_multiplier = 3.2
+	em.material = emat
+	_drose_ember_particles.mesh = em
+	_drose_ember_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_drose_ember_particles.emission_box_extents = Vector3(0.32, 0.6, 0.28)
+	_drose_ember_particles.direction = Vector3(0.0, 1.0, 0.0)
+	_drose_ember_particles.spread = 48.0
+	_drose_ember_particles.gravity = Vector3(0.0, 1.6, 0.0)
+	_drose_ember_particles.initial_velocity_min = 0.5
+	_drose_ember_particles.initial_velocity_max = 1.65
+	visual.add_child(_drose_ember_particles)
+
+func _reset_drose_pose() -> void:
+	if _drose_hips != null:
+		_drose_hips.position = Vector3(0.0, 0.96, 0.0)
+		_drose_hips.rotation = Vector3.ZERO
+		_drose_hips.scale = Vector3.ONE
+	if _drose_spine != null:
+		_drose_spine.rotation = Vector3.ZERO
+	if _drose_neck != null:
+		_drose_neck.rotation = Vector3.ZERO
+	if _drose_head != null:
+		_drose_head.rotation = Vector3.ZERO
+	if _drose_jaw != null:
+		_drose_jaw.position = Vector3(0.0, -0.10, -0.04)
+	for limb_node: Node3D in [_drose_leg_l, _drose_leg_r, _drose_knee_l, _drose_knee_r, _drose_arm_l, _drose_arm_r, _drose_elbow_l, _drose_elbow_r]:
+		if limb_node != null:
+			limb_node.rotation = Vector3.ZERO
+			limb_node.scale = Vector3.ONE
+
+func _spawn_drose_shockwave() -> void:
+	var wave: MeshInstance3D = MeshInstance3D.new()
+	var torus: TorusMesh = TorusMesh.new()
+	torus.inner_radius = 0.35
+	torus.outer_radius = 0.52
+	torus.rings = 24
+	torus.ring_segments = 8
+	wave.mesh = torus
+	var wmat: StandardMaterial3D = StandardMaterial3D.new()
+	wmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	wmat.albedo_color = Color(1.0, 0.14, 0.06, 0.85)
+	wmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wmat.emission_enabled = true
+	wmat.emission = Color(1.0, 0.12, 0.04, 1.0)
+	wmat.emission_energy_multiplier = 3.5
+	wave.material_override = wmat
+	wave.position = Vector3(0.0, 0.08, 0.0)
+	wave.scale = Vector3(0.5, 0.15, 0.5)
+	visual.add_child(wave)
+	var tw: Tween = create_tween().set_parallel(true)
+	tw.tween_property(wave, "scale", Vector3(6.5, 0.18, 6.5), 0.72).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(wmat, "albedo_color:a", 0.0, 0.72).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(wave.queue_free)
+
+func _set_drose_cracks_visible(show_cracks: bool, energy: float = 0.0) -> void:
+	if _drose_crack_mat != null:
+		_drose_crack_mat.emission_energy_multiplier = energy
+		_drose_crack_mat.albedo_color.a = 1.0 if show_cracks else 0.0
+	for cmi: MeshInstance3D in _drose_crack_meshes:
+		if is_instance_valid(cmi):
+			cmi.visible = show_cracks
 
 func play_weakened_dissolve() -> void:
 	if enemy_role != "drose":
 		return
+	if _drose_anim_tween != null and _drose_anim_tween.is_valid():
+		_drose_anim_tween.kill()
+	_drose_cinematic_override = true
+	_reset_drose_pose()
+	_set_drose_cracks_visible(true, 0.6)
 	if _drose_body_mat != null:
 		_drose_body_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		var tw_m: Tween = create_tween()
-		tw_m.tween_property(_drose_body_mat, "albedo_color:a", 0.52, 1.6).set_trans(Tween.TRANS_SINE)
-	for i: int in range(_drose_detach_parts.size()):
-		var part: MeshInstance3D = _drose_detach_parts[i]
-		if is_instance_valid(part):
-			var tw_p: Tween = create_tween().set_parallel(true)
-			tw_p.tween_interval(float(i % 4) * 0.14)
-			tw_p.tween_property(part, "position:y", part.position.y - 0.55, 1.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw_p.tween_property(part, "scale", Vector3(0.04, 0.04, 0.04), 1.35)
-			tw_p.chain().tween_callback(func() -> void:
-				if is_instance_valid(part):
-					part.visible = false
-			)
+	if _drose_limb_mat != null:
+		_drose_limb_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if _drose_head_mat != null:
+		_drose_head_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if _drose_smoke_particles != null:
+		_drose_smoke_particles.amount = 34
+		_drose_smoke_particles.emitting = true
+	if _drose_ember_particles != null:
+		_drose_ember_particles.amount = 26
+		_drose_ember_particles.emitting = true
+	_spawn_drose_shockwave()
+
+	_drose_anim_tween = create_tween()
+	var tw: Tween = _drose_anim_tween
+
+	# Phase 1 (0.0 - 0.85s): Impact shockwave, torso arches back, arms thrown wide, jaw opens in roar
+	tw.parallel().tween_property(_drose_spine, "rotation_degrees", Vector3(-24.0, 0.0, 0.0), 0.35).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_drose_neck, "rotation_degrees", Vector3(-30.0, 0.0, 0.0), 0.38).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_drose_jaw, "position:y", -0.155, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_drose_arm_l, "rotation_degrees", Vector3(-18.0, 0.0, 68.0), 0.36).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_drose_arm_r, "rotation_degrees", Vector3(-18.0, 0.0, -68.0), 0.36).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_drose_elbow_l, "rotation_degrees", Vector3(24.0, 0.0, 0.0), 0.36)
+	tw.parallel().tween_property(_drose_elbow_r, "rotation_degrees", Vector3(24.0, 0.0, 0.0), 0.36)
+	tw.parallel().tween_property(_drose_crack_mat, "emission_energy_multiplier", 4.6, 0.45)
+	tw.tween_interval(0.32)
+
+	# Phase 2 (0.85 - 2.35s): Collapse to knees, clutch chest, detach tendrils floating upward, ghost transparency
+	tw.tween_callback(func() -> void:
+		for i: int in range(_drose_tendrils.size()):
+			var tendril: MeshInstance3D = _drose_tendrils[i]
+			if is_instance_valid(tendril):
+				var tw_t: Tween = create_tween().set_parallel(true)
+				tw_t.tween_interval(float(i % 3) * 0.14)
+				tw_t.tween_property(tendril, "position:y", tendril.position.y + 0.95, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+				tw_t.tween_property(tendril, "rotation_degrees:z", tendril.rotation_degrees.z + (42.0 if i % 2 == 0 else -42.0), 1.4)
+				tw_t.tween_property(tendril, "scale", Vector3(0.05, 1.6, 0.05), 1.35)
+				tw_t.chain().tween_callback(func() -> void:
+					if is_instance_valid(tendril):
+						tendril.visible = false
+				)
+	)
+	tw.parallel().tween_property(_drose_hips, "position:y", 0.56, 0.58).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_drose_leg_l, "rotation_degrees", Vector3(68.0, 0.0, 0.0), 0.46).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_drose_knee_l, "rotation_degrees", Vector3(-118.0, 0.0, 0.0), 0.46).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_drose_leg_r, "rotation_degrees", Vector3(44.0, 0.0, 0.0), 0.48).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_drose_knee_r, "rotation_degrees", Vector3(-92.0, 0.0, 0.0), 0.48).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_drose_spine, "rotation_degrees", Vector3(34.0, 0.0, -4.0), 0.55).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(_drose_neck, "rotation_degrees", Vector3(24.0, 0.0, 8.0), 0.55)
+	tw.parallel().tween_property(_drose_jaw, "position:y", -0.105, 0.45)
+	# Right arm clutches chest; left arm reaches down to brace floor
+	tw.parallel().tween_property(_drose_arm_r, "rotation_degrees", Vector3(58.0, -24.0, 32.0), 0.52)
+	tw.parallel().tween_property(_drose_elbow_r, "rotation_degrees", Vector3(88.0, 0.0, 0.0), 0.52)
+	tw.parallel().tween_property(_drose_arm_l, "rotation_degrees", Vector3(42.0, 12.0, -14.0), 0.52)
+	tw.parallel().tween_property(_drose_elbow_l, "rotation_degrees", Vector3(22.0, 0.0, 0.0), 0.52)
+	tw.parallel().tween_property(_drose_body_mat, "albedo_color:a", 0.56, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(_drose_limb_mat, "albedo_color:a", 0.50, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(_drose_head_mat, "albedo_color:a", 0.62, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(_drose_eye_mat, "emission_energy_multiplier", 1.2, 0.75)
+	tw.tween_interval(0.75)
+
+	# Phase 3 (2.35 - 3.5s): Slow furious glare upward as eyes reignite crimson
+	tw.parallel().tween_property(_drose_neck, "rotation_degrees", Vector3(-16.0, 0.0, 0.0), 0.72).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_drose_spine, "rotation_degrees", Vector3(18.0, 0.0, 0.0), 0.78).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(_drose_eye_mat, "emission_energy_multiplier", 4.8, 0.65)
+	tw.parallel().tween_property(_drose_crack_mat, "emission_energy_multiplier", 2.4, 0.65)
+	tw.tween_interval(0.35)
+	tw.tween_callback(func() -> void:
+		_drose_weakened_flicker = true
+	)
+
+func play_banishment_death() -> void:
+	if enemy_role != "drose":
+		return
+	if _drose_anim_tween != null and _drose_anim_tween.is_valid():
+		_drose_anim_tween.kill()
+	_drose_cinematic_override = true
+	_drose_weakened_flicker = false
+	_reset_drose_pose()
+	_set_drose_cracks_visible(true, 1.8)
+	if _drose_body_mat != null:
+		_drose_body_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_drose_body_mat.albedo_color = Color(0.012, 0.010, 0.016, 1.0)
+	if _drose_limb_mat != null:
+		_drose_limb_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_drose_limb_mat.albedo_color = Color(0.010, 0.008, 0.014, 1.0)
+	if _drose_head_mat != null:
+		_drose_head_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_drose_head_mat.albedo_color = Color(0.012, 0.010, 0.016, 1.0)
+	if _drose_smoke_particles != null:
+		_drose_smoke_particles.amount = 42
+		_drose_smoke_particles.emitting = true
+	if _drose_ember_particles != null:
+		_drose_ember_particles.amount = 36
+		_drose_ember_particles.emitting = true
+	_spawn_drose_shockwave()
+
+	_drose_anim_tween = create_tween()
+	var tw: Tween = _drose_anim_tween
+
+	# Phase A (0.0 - 1.15s): Incandescent agony, clutches head with clawed hands, screams skyward
+	tw.parallel().tween_property(_drose_crack_mat, "emission_energy_multiplier", 5.5, 0.55)
+	tw.parallel().tween_property(_drose_spine, "rotation_degrees", Vector3(-18.0, 0.0, 0.0), 0.45).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(_drose_neck, "rotation_degrees", Vector3(-28.0, 0.0, 0.0), 0.45)
+	tw.parallel().tween_property(_drose_jaw, "position:y", -0.175, 0.35)
+	tw.parallel().tween_property(_drose_arm_l, "rotation_degrees", Vector3(118.0, -18.0, 26.0), 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_drose_arm_r, "rotation_degrees", Vector3(118.0, 18.0, -26.0), 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_drose_elbow_l, "rotation_degrees", Vector3(105.0, 0.0, 0.0), 0.42)
+	tw.parallel().tween_property(_drose_elbow_r, "rotation_degrees", Vector3(105.0, 0.0, 0.0), 0.42)
+	tw.tween_interval(0.55)
+
+	# Tremble burst during peak agony
+	for _k: int in range(4):
+		tw.tween_property(_drose_spine, "rotation_degrees:z", 7.0, 0.06)
+		tw.tween_property(_drose_spine, "rotation_degrees:z", -7.0, 0.06)
+
+	# Phase B (1.15 - 2.35s): Collapse to knees; desperate reach toward camera with left arm
+	tw.parallel().tween_property(_drose_hips, "position:y", 0.46, 0.56).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_drose_leg_l, "rotation_degrees", Vector3(76.0, 0.0, 0.0), 0.48)
+	tw.parallel().tween_property(_drose_knee_l, "rotation_degrees", Vector3(-124.0, 0.0, 0.0), 0.48)
+	tw.parallel().tween_property(_drose_leg_r, "rotation_degrees", Vector3(58.0, 0.0, 0.0), 0.48)
+	tw.parallel().tween_property(_drose_knee_r, "rotation_degrees", Vector3(-112.0, 0.0, 0.0), 0.48)
+	tw.parallel().tween_property(_drose_spine, "rotation_degrees", Vector3(30.0, -8.0, 0.0), 0.52)
+	tw.parallel().tween_property(_drose_neck, "rotation_degrees", Vector3(-14.0, 8.0, 0.0), 0.52)
+	tw.parallel().tween_property(_drose_arm_l, "rotation_degrees", Vector3(92.0, 0.0, 6.0), 0.54).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(_drose_elbow_l, "rotation_degrees", Vector3(14.0, 0.0, 0.0), 0.54)
+	tw.parallel().tween_property(_drose_arm_r, "rotation_degrees", Vector3(32.0, 0.0, -28.0), 0.54)
+	tw.parallel().tween_property(_drose_elbow_r, "rotation_degrees", Vector3(18.0, 0.0, 0.0), 0.54)
+	tw.tween_callback(func() -> void:
+		for i: int in range(_drose_tendrils.size()):
+			var td: MeshInstance3D = _drose_tendrils[i]
+			if is_instance_valid(td):
+				var tw_td: Tween = create_tween().set_parallel(true)
+				tw_td.tween_property(td, "position:y", td.position.y + 1.45, 1.3).set_trans(Tween.TRANS_SINE)
+				tw_td.tween_property(td, "scale", Vector3(0.02, 2.2, 0.02), 1.3)
+	)
+	tw.tween_interval(0.55)
+
+	# Phase C (2.35 - 4.3s): Progressive burn & dissolve limbs -> torso -> head -> lingering eyes blink out
+	# Limbs glow orange-red and stretch upward into ash
+	tw.tween_callback(func() -> void:
+		if _drose_limb_mat != null:
+			_drose_limb_mat.emission_enabled = true
+			_drose_limb_mat.emission = Color(1.0, 0.25, 0.06, 1.0)
+			_drose_limb_mat.emission_energy_multiplier = 2.6
+	)
+	tw.parallel().tween_property(_drose_limb_mat, "albedo_color:a", 0.0, 0.78).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_drose_arm_l, "scale", Vector3(0.35, 1.55, 0.35), 0.78)
+	tw.parallel().tween_property(_drose_arm_r, "scale", Vector3(0.35, 1.55, 0.35), 0.78)
+	tw.parallel().tween_property(_drose_leg_l, "scale", Vector3(0.35, 1.3, 0.35), 0.78)
+	tw.parallel().tween_property(_drose_leg_r, "scale", Vector3(0.35, 1.3, 0.35), 0.78)
+	tw.tween_interval(0.18)
+
+	# Torso & cracks dissolve upward on thermal draft
+	tw.tween_callback(func() -> void:
+		if _drose_body_mat != null:
+			_drose_body_mat.emission_enabled = true
+			_drose_body_mat.emission = Color(0.95, 0.20, 0.05, 1.0)
+			_drose_body_mat.emission_energy_multiplier = 2.0
+	)
+	tw.parallel().tween_property(_drose_body_mat, "albedo_color:a", 0.0, 0.76).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_drose_crack_mat, "albedo_color:a", 0.0, 0.65)
+	tw.parallel().tween_property(_drose_hips, "position:y", 0.92, 0.95).set_trans(Tween.TRANS_SINE)
+	tw.tween_interval(0.12)
+
+	# Head fades away, leaving the two crimson eyes suspended briefly in smoke
+	tw.parallel().tween_property(_drose_head_mat, "albedo_color:a", 0.0, 0.55).set_trans(Tween.TRANS_SINE)
+	tw.tween_interval(0.18)
+
+	# Eyes blink twice and extinguish
+	tw.tween_property(_drose_eye_mat, "emission_energy_multiplier", 0.4, 0.09)
+	tw.tween_property(_drose_eye_mat, "emission_energy_multiplier", 4.5, 0.08)
+	tw.tween_property(_drose_eye_mat, "emission_energy_multiplier", 0.2, 0.09)
+	tw.tween_property(_drose_eye_mat, "emission_energy_multiplier", 3.6, 0.08)
+	tw.parallel().tween_property(_drose_eye_mat, "emission_energy_multiplier", 0.0, 0.28)
+	for eye_mi: MeshInstance3D in _eye_meshes:
+		if is_instance_valid(eye_mi):
+			tw.parallel().tween_property(eye_mi, "scale", Vector3.ZERO, 0.28)
+	tw.tween_callback(func() -> void:
+		if _drose_smoke_particles != null:
+			_drose_smoke_particles.emitting = false
+		if _drose_ember_particles != null:
+			_drose_ember_particles.emitting = false
+	)
 
 func apply_weakened_stun(duration: float = 5.0) -> void:
 	if enemy_role != "drose":
 		return
+	_drose_cinematic_override = false
 	_drose_weakened_flicker = true
 	_hit_anim_timer = duration
 	_drose_pending_enraged = true
+	_set_drose_cracks_visible(true, 1.8)
+	if _drose_smoke_particles != null:
+		_drose_smoke_particles.amount = 20
+		_drose_smoke_particles.emitting = true
+	if _drose_ember_particles != null:
+		_drose_ember_particles.amount = 14
+		_drose_ember_particles.emitting = true
 	velocity = Vector3.ZERO
+
+func _update_drose_stun_recovery(_delta: float) -> void:
+	var ratio: float = clampf(_hit_anim_timer / 5.0, 0.0, 1.0)
+	var t_now: float = float(Time.get_ticks_msec()) * 0.001
+	var tremble: float = sin(t_now * 18.0) * 0.06 * ratio
+	if _drose_hips != null:
+		_drose_hips.position.y = lerpf(0.96, 0.62, ratio) + sin(t_now * 10.0) * 0.02 * ratio
+	if _drose_spine != null:
+		_drose_spine.rotation.x = lerpf(0.14, 0.42, ratio) + tremble
+		_drose_spine.rotation.z = cos(t_now * 13.0) * 0.14 * ratio
+	if _drose_neck != null:
+		_drose_neck.rotation.z = sin(t_now * 21.0) * 0.16 * ratio
+	if _drose_leg_l != null and _drose_knee_l != null:
+		_drose_leg_l.rotation.x = lerpf(0.0, deg_to_rad(52.0), ratio)
+		_drose_knee_l.rotation.x = lerpf(0.0, deg_to_rad(-92.0), ratio)
+	if _drose_leg_r != null and _drose_knee_r != null:
+		_drose_leg_r.rotation.x = lerpf(0.0, deg_to_rad(32.0), ratio)
+		_drose_knee_r.rotation.x = lerpf(0.0, deg_to_rad(-72.0), ratio)
+	_update_drose_weakened_fx(_delta)
+
+func _update_drose_weakened_fx(_delta: float) -> void:
+	var t_now: float = float(Time.get_ticks_msec()) * 0.001
+	var fl: float = 0.56 + 0.15 * sin(t_now * 16.0) + 0.06 * sin(t_now * 37.0)
+	fl = clampf(fl, 0.42, 0.78)
+	if _drose_body_mat != null:
+		_drose_body_mat.albedo_color.a = fl
+	if _drose_limb_mat != null:
+		_drose_limb_mat.albedo_color.a = fl * 0.90
+	if _drose_head_mat != null:
+		_drose_head_mat.albedo_color.a = clampf(fl + 0.08, 0.45, 0.85)
+	if _drose_crack_mat != null:
+		_drose_crack_mat.emission_energy_multiplier = 1.3 + 0.9 * sin(t_now * 9.0)
+	if _drose_eye_mat != null:
+		_drose_eye_mat.emission_energy_multiplier = 2.6 + 1.8 * sin(t_now * 23.0)
 
 func _build_zombie_corpse_visual() -> void:
 	# Reuse the EXACT same CorpseBuilder geometry & materials as the hanging/freezer corpses
@@ -1895,9 +2342,9 @@ func _build_humanoid_visual() -> void:
 
 	if has_apron:
 		var apron_mat: StandardMaterial3D = _make_mat(apron_color, 0.96)
-		_add_part(visual, _make_box(Vector3(torso_radius * 1.5 * s, 0.68 * s, 0.025 * s)), apron_mat, Vector3(0.0, 1.06 * s, -(torso_radius * s + 0.015)))
-		_add_part(visual, _make_box(Vector3(0.05 * s, 0.5 * s, 0.02 * s)), apron_mat, Vector3(-torso_radius * 0.5 * s, 1.42 * s, -(torso_radius * 0.75 * s)))
-		_add_part(visual, _make_box(Vector3(0.05 * s, 0.5 * s, 0.02 * s)), apron_mat, Vector3(torso_radius * 0.5 * s, 1.42 * s, -(torso_radius * 0.75 * s)))
+		_add_part(visual, _make_box(Vector3(torso_radius * 1.48 * s, 0.68 * s, 0.03 * s)), apron_mat, Vector3(0.0, 1.05 * s, -(torso_radius * s + 0.028)))
+		_add_part(visual, _make_box(Vector3(0.05 * s, 0.34 * s, 0.024 * s)), apron_mat, Vector3(-torso_radius * 0.48 * s, 1.38 * s, -(torso_radius * 0.92 * s)), Vector3(16.0, 0.0, 0.0))
+		_add_part(visual, _make_box(Vector3(0.05 * s, 0.34 * s, 0.024 * s)), apron_mat, Vector3(torso_radius * 0.48 * s, 1.38 * s, -(torso_radius * 0.92 * s)), Vector3(16.0, 0.0, 0.0))
 
 	# Neck & head
 	_add_part(visual, _make_cylinder(0.055 * s, 0.065 * s, 0.12 * s), skin_mat, Vector3(0.0, 1.48 * s, 0.0))
@@ -2445,6 +2892,46 @@ func _update_visual_animation(delta: float) -> void:
 	_anim_time += delta
 	var planar_speed: float = Vector2(velocity.x, velocity.z).length()
 	var move_frac: float = clampf(planar_speed / maxf(0.1, patrol_speed), 0.0, 2.2)
+	if enemy_role == "drose":
+		if _drose_cinematic_override:
+			return
+		var hover_y: float = sin(_anim_time * 2.4) * 0.045
+		visual.position.y = hover_y
+		for i: int in range(_drose_wisps.size()):
+			var w: Node3D = _drose_wisps[i]
+			if is_instance_valid(w):
+				var ang: float = _anim_time * (1.2 + float(i % 3) * 0.45) + float(i) * (TAU / maxf(1.0, float(_drose_wisps.size())))
+				var rad: float = 0.30 + float(i % 2) * 0.10
+				w.position = Vector3(cos(ang) * rad, 0.85 + float(i % 4) * 0.28 + sin(_anim_time * 2.1 + float(i)) * 0.08, sin(ang) * rad)
+		if _drose_weakened_flicker:
+			# Hunched, limping, trembling gait while weakened
+			if _drose_spine != null:
+				_drose_spine.rotation.x = 0.28 + sin(_anim_time * 7.5) * 0.07
+				_drose_spine.rotation.z = sin(_anim_time * 4.2) * 0.10
+			if _drose_neck != null:
+				_drose_neck.rotation.z = sin(_anim_time * 11.0) * 0.12
+			if _drose_leg_l != null and _drose_leg_r != null:
+				_drose_leg_l.rotation.x = sin(_anim_time * 5.2) * 0.28 * minf(move_frac, 1.2)
+				_drose_leg_r.rotation.x = -sin(_anim_time * 5.2) * 0.14 * minf(move_frac, 1.2)
+			if _drose_arm_l != null and _drose_arm_r != null:
+				_drose_arm_l.rotation.x = 0.35 + sin(_anim_time * 8.4) * 0.18
+				_drose_arm_r.rotation.x = 0.42 + cos(_anim_time * 7.1) * 0.18
+		else:
+			if _drose_hips != null:
+				_drose_hips.position.y = 0.96
+			if _drose_spine != null:
+				_drose_spine.rotation.x = 0.14 * minf(move_frac, 1.0) if state == State.CHASE else 0.03
+				_drose_spine.rotation.z = sin(_anim_time * 2.8) * 0.035
+			if _drose_neck != null:
+				_drose_neck.rotation = Vector3.ZERO
+			if _drose_arm_l != null and _drose_arm_r != null:
+				var swing: float = sin(_anim_time * 3.8) * 0.16 * minf(move_frac, 1.2)
+				_drose_arm_l.rotation.x = swing + (0.28 if state == State.CHASE else 0.0)
+				_drose_arm_r.rotation.x = -swing + (0.28 if state == State.CHASE else 0.0)
+			if _drose_leg_l != null and _drose_leg_r != null:
+				_drose_leg_l.rotation.x = -sin(_anim_time * 3.8) * 0.12 * minf(move_frac, 1.0)
+				_drose_leg_r.rotation.x = sin(_anim_time * 3.8) * 0.12 * minf(move_frac, 1.0)
+		return
 	var bob_amp: float = 0.022 if enemy_role == "dog" else 0.032
 	var bob: float = sin(_anim_time * (7.0 + move_frac * 5.0)) * bob_amp * minf(move_frac, 1.1)
 	visual.position.y = bob
