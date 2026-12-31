@@ -20,7 +20,7 @@ func _ready() -> void:
 			info_message = "Cortacandados oxidados. Sirven para romper el candado de la Puerta Principal."
 		"keys":
 			prompt_text = "[ESPACIO] Recoger Llave Maestra"
-			info_message = "Llave Maestra del Jefe. Abre la cerradura de la Puerta Principal."
+			info_message = "Llave Maestra de Ronald. Abre la cerradura de la Puerta Principal."
 		"fuse":
 			prompt_text = "[ESPACIO] Recoger Fusible Eléctrico"
 			info_message = "Fusible de cerámica. Repara el panel eléctrico de la Puerta Principal."

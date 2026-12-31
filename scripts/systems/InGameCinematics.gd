@@ -23,6 +23,10 @@ var _crt_off_line: ColorRect = null
 
 var _spirit_node: Node3D = null
 var _spirit_orbs: Array[Node3D] = []
+var _spirit_tendrils: Array[Node3D] = []
+var _spirit_eyes: Array[MeshInstance3D] = []
+var _spirit_eye_mat: StandardMaterial3D = null
+var _spirit_smoke: CPUParticles3D = null
 var _audio_player: AudioStreamPlayer = null
 var _sfx_door: AudioStreamWAV = null
 var _sfx_spirit: AudioStreamWAV = null
@@ -36,11 +40,13 @@ var _is_playing: bool = false
 var _prev_state: GameManager.GameState = GameManager.GameState.PLAYING
 var _t: float = 0.0
 var _corpse_shake_active: bool = false
+var _corpse_shake_start_t: float = 0.0
 var _cold_room_corpses: Array[Node3D] = []
 var _active_seq: Tween = null
 var _active_cutscene_id: String = ""
 var _skip_context: Dictionary = {}
 var _cin_shake_intensity: float = 0.0
+var _cin_dutch_deg: float = 0.0
 var _cin_base_cam_pos: Vector3 = Vector3.ZERO
 var _cin_cam_look_target: Vector3 = Vector3.ZERO
 var _cin_temp_nodes: Array[Node] = []
@@ -219,25 +225,51 @@ func _process(delta: float) -> void:
 	if not _is_playing:
 		return
 	_t += delta
-	# Swirling black supernatural spirit tendrils
+	# Swirling black supernatural spirit tendrils, eyes & smoke trail
 	if _spirit_node != null and _spirit_node.visible:
+		if _spirit_smoke != null and not _spirit_smoke.emitting:
+			_spirit_smoke.emitting = true
 		for i: int in range(_spirit_orbs.size()):
 			var orb: Node3D = _spirit_orbs[i]
-			var ang: float = _t * (3.2 + float(i) * 0.7) + float(i) * 1.3
-			orb.position = Vector3(cos(ang) * 0.24, sin(ang * 1.4) * 0.22, sin(ang) * 0.24)
-	# Scene 5: Corpse twitching in zombie mode
+			var ang: float = _t * (3.6 + float(i) * 0.72) + float(i) * 1.15
+			var rad: float = 0.24 + 0.09 * sin(_t * 2.8 + float(i))
+			orb.position = Vector3(cos(ang) * rad, sin(ang * 1.65) * 0.28, sin(ang) * rad)
+			var sc: float = 0.85 + 0.35 * sin(_t * 5.2 + float(i) * 1.4)
+			orb.scale = Vector3(sc, sc * 1.25, sc)
+		for ti: int in range(_spirit_tendrils.size()):
+			var td: Node3D = _spirit_tendrils[ti]
+			var tang: float = _t * (2.6 + float(ti) * 0.55) + float(ti) * (TAU / maxf(1.0, float(_spirit_tendrils.size())))
+			td.rotation = Vector3(
+				sin(_t * 4.4 + float(ti) * 1.7) * 0.42,
+				tang,
+				cos(_t * 3.8 + float(ti)) * 0.36
+			)
+		if _spirit_eye_mat != null:
+			var eye_flicker: float = 1.65 + 1.35 * sin(_t * 18.0) + 0.45 * sin(_t * 43.0)
+			_spirit_eye_mat.emission_energy_multiplier = maxf(0.45, eye_flicker)
+	elif _spirit_smoke != null and _spirit_smoke.emitting:
+		_spirit_smoke.emitting = false
+	# Scene 5: Escalating irregular macabre convulsions in hanging corpses
 	if _corpse_shake_active:
-		for c: Node3D in _cold_room_corpses:
+		var elapsed: float = maxf(0.0, _t - _corpse_shake_start_t)
+		var ramp: float = clampf(0.35 + elapsed * 0.48, 0.35, 1.45)
+		for ci: int in range(_cold_room_corpses.size()):
+			var c: Node3D = _cold_room_corpses[ci]
 			if is_instance_valid(c):
-				c.rotation.z = sin(_t * 28.0 + c.position.x * 5.0) * 0.16
-				c.rotation.x = cos(_t * 22.0 + c.position.z * 4.0) * 0.12
+				var ph: float = float(ci) * 2.13
+				var spike: float = 1.0 + 0.75 * maxf(0.0, sin(_t * 9.5 + ph))
+				c.rotation.z = (sin(_t * 27.0 + ph) * 0.14 + sin(_t * 53.0 + ph) * 0.08) * ramp * spike
+				c.rotation.x = (cos(_t * 21.0 + ph * 1.4) * 0.12 + cos(_t * 41.0 + ph) * 0.07) * ramp * spike
+				c.rotation.y = sin(_t * 14.0 + ph * 0.8) * 0.18 * ramp
 	if _cctv_overlay != null and _cctv_overlay.visible and _cctv_rec_label != null:
 		_cctv_rec_label.visible = fmod(_t, 1.0) < 0.65
-	if _cin_cam != null and _cin_shake_intensity > 0.001:
+	if _cin_cam != null and (_cin_shake_intensity > 0.001 or absf(_cin_dutch_deg) > 0.01):
 		var sx: float = sin(_t * 47.0) * _cin_shake_intensity * 0.08
 		var sy: float = cos(_t * 53.0) * _cin_shake_intensity * 0.06
 		_cin_cam.global_position = _cin_base_cam_pos + Vector3(sx, sy, 0.0)
 		_cin_cam.look_at(_cin_cam_look_target, Vector3.UP)
+		if absf(_cin_dutch_deg) > 0.01:
+			_cin_cam.rotate_object_local(Vector3.FORWARD, deg_to_rad(_cin_dutch_deg))
 
 # ---------------------------------------------------------------------------
 # 1. FATHER ARRIVAL CINEMATIC (Entering through the Front Door)
@@ -495,81 +527,111 @@ func play_zombie_awakening() -> void:
 
 	# === ESCENA 1: Sale un espíritu negro puro del jarrón de la Sala ===
 	seq.tween_callback(func() -> void:
-		_set_cam_look(Vector3(-5.8, 1.35, 5.5), Vector3(-7.6, 0.75, 7.6))
+		_macabre_cut()
+		_dolly_cin_cam(Vector3(-5.2, 1.45, 4.9), Vector3(-6.15, 1.28, 5.95), Vector3(-7.6, 0.65, 7.6), Vector3(-7.6, 1.35, 7.4), 2.8, -2.5)
 		_spirit_node.visible = true
 		_spirit_node.global_position = Vector3(-7.6, 0.55, 7.6)
 		_spirit_node.scale = Vector3(0.22, 0.22, 0.22)
-		_play_sfx(_sfx_spirit, -2.0)
+		_spawn_possession_burst(Vector3(-7.6, 0.65, 7.6))
+		_play_sfx(_sfx_rumble, -2.5)
+		_play_sfx(_sfx_spirit, -1.5)
+		_cin_shake_intensity = 0.28
+		var tw_sh1: Tween = create_tween()
+		tw_sh1.tween_property(self, "_cin_shake_intensity", 0.0, 0.75)
 		_set_subtitle("")
 		var tw1: Tween = create_tween().set_parallel(true)
-		tw1.tween_property(_spirit_node, "global_position", Vector3(-7.6, 1.9, 7.2), 2.3).set_trans(Tween.TRANS_SINE)
-		tw1.tween_property(_spirit_node, "scale", Vector3(1.15, 1.15, 1.15), 2.1)
+		tw1.tween_property(_spirit_node, "global_position", Vector3(-7.6, 1.98, 7.1), 2.35).set_trans(Tween.TRANS_SINE)
+		tw1.tween_property(_spirit_node, "scale", Vector3(1.25, 1.38, 1.25), 2.2)
 	)
-	seq.tween_property(_fade_rect, "color:a", 0.0, 0.55)
+	seq.tween_property(_fade_rect, "color:a", 0.0, 0.50)
 	seq.tween_interval(2.7)
 
 	# === ESCENA 2: El espíritu negro se propaga bajando al sótano ===
 	seq.tween_callback(func() -> void:
-		_set_cam_look(Vector3(3.2, 2.2, 5.2), Vector3(6.6, -1.2, 1.2))
-		_spirit_node.global_position = Vector3(2.2, 1.8, 1.2)
-		_spirit_node.scale = Vector3(1.0, 1.0, 1.0)
+		_macabre_cut()
+		_dolly_cin_cam(Vector3(3.0, 2.35, 5.4), Vector3(4.3, 1.45, 4.1), Vector3(2.4, 1.6, 1.2), Vector3(6.6, -2.0, 1.8), 2.6, -4.5)
+		_spirit_node.global_position = Vector3(2.2, 1.85, 1.2)
+		_spirit_node.scale = Vector3(1.05, 1.15, 1.05)
+		_play_sfx(_sfx_spirit, -2.5)
 		_set_subtitle("")
 		var tw2: Tween = create_tween()
-		tw2.tween_property(_spirit_node, "global_position", Vector3(6.6, -2.2, 1.8), 2.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw2.tween_property(_spirit_node, "global_position", Vector3(4.5, 0.1, 1.35), 1.1).set_trans(Tween.TRANS_SINE)
+		tw2.tween_property(_spirit_node, "global_position", Vector3(6.6, -2.25, 1.8), 1.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	)
 	seq.tween_interval(2.8)
 
 	# === ESCENA 3: Entra en los 3 cadáveres colgados POR SEPARADO (1 -> 2 -> 3) ===
 	seq.tween_callback(func() -> void:
-		_set_cam_look(Vector3(-4.2, -1.75, 2.6), Vector3(-6.5, -1.75, 4.8))
-		_spirit_node.global_position = Vector3(-9.2, -1.2, 4.8)
-		_spirit_node.scale = Vector3(0.85, 0.85, 0.85)
-		_play_sfx(_sfx_spirit, -2.5)
+		_dolly_cin_cam(Vector3(-5.8, -1.55, 2.4), Vector3(-6.2, -1.68, 2.75), Vector3(-8.15, -1.70, 4.8), Vector3(-8.15, -1.65, 4.8), 1.85, 2.5)
+		_spirit_node.global_position = Vector3(-9.5, -1.1, 4.3)
+		_spirit_node.scale = Vector3(0.92, 0.96, 0.92)
+		_play_sfx(_sfx_spirit, -2.0)
 		_set_subtitle("")
 		_animate_spirit_possess_corpse(0, Vector3(-8.15, -1.65, 4.8))
 	)
-	seq.tween_interval(1.9)
+	seq.tween_interval(1.95)
 	seq.tween_callback(func() -> void:
-		_play_sfx(_sfx_spirit, -3.5)
+		_dolly_cin_cam(Vector3(-4.8, -1.58, 2.45), Vector3(-5.4, -1.70, 2.75), Vector3(-6.5, -1.72, 4.8), Vector3(-6.5, -1.65, 4.8), 1.85, -2.5)
+		_play_sfx(_sfx_spirit, -2.5)
 		_animate_spirit_possess_corpse(1, Vector3(-6.5, -1.65, 4.8))
 	)
-	seq.tween_interval(1.9)
+	seq.tween_interval(1.95)
 	seq.tween_callback(func() -> void:
-		_play_sfx(_sfx_spirit, -3.5)
+		_dolly_cin_cam(Vector3(-3.3, -1.58, 2.5), Vector3(-4.1, -1.70, 2.8), Vector3(-4.85, -1.72, 4.8), Vector3(-4.85, -1.65, 4.8), 1.95, 3.0)
+		_play_sfx(_sfx_spirit, -2.5)
 		_animate_spirit_possess_corpse(2, Vector3(-4.85, -1.65, 4.8))
 	)
-	seq.tween_interval(2.0)
+	seq.tween_interval(2.05)
 
 	# === ESCENA 4: El espíritu entra por separado al 4to cuerpo dentro de la heladera ===
 	seq.tween_callback(func() -> void:
-		_set_cam_look(Vector3(13.8, 1.45, -3.2), Vector3(15.6, 0.65, -5.4))
+		_macabre_cut()
+		_dolly_cin_cam(Vector3(13.5, 1.55, -2.8), Vector3(14.35, 1.32, -3.75), Vector3(15.6, 0.78, -5.4), Vector3(15.6, 0.82, -5.4), 2.45, -2.0)
 		_spirit_node.visible = true
-		_spirit_node.global_position = Vector3(13.4, 2.1, -4.4)
-		_spirit_node.scale = Vector3(0.9, 0.9, 0.9)
-		_play_sfx(_sfx_spirit, -3.0)
+		_spirit_node.global_position = Vector3(13.4, 2.25, -4.3)
+		_spirit_node.scale = Vector3(1.0, 1.1, 1.0)
+		_play_sfx(_sfx_spirit, -2.5)
 		_set_subtitle("")
 		var tw4: Tween = create_tween()
-		tw4.tween_property(_spirit_node, "global_position", Vector3(15.6, 1.25, -5.4), 1.3).set_trans(Tween.TRANS_SINE)
-		tw4.tween_property(_spirit_node, "global_position", Vector3(15.6, 0.68, -5.4), 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw4.parallel().tween_property(_spirit_node, "scale", Vector3(0.18, 0.18, 0.18), 0.9)
+		tw4.tween_property(_spirit_node, "global_position", Vector3(15.6, 1.52, -5.4), 1.2).set_trans(Tween.TRANS_SINE)
+		tw4.tween_property(_spirit_node, "global_position", Vector3(15.6, 0.72, -5.4), 0.78).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw4.parallel().tween_property(_spirit_node, "scale", Vector3(0.22, 1.45, 0.22), 0.78)
 		tw4.tween_callback(func() -> void:
 			_spirit_node.visible = false
+			_macabre_cut()
+			_play_sfx(_sfx_rumble, -1.5)
+			_play_sfx(_sfx_snap, -4.0)
+			_spawn_possession_burst(Vector3(15.6, 1.04, -5.4))
+			_cin_shake_intensity = 0.42
+			var tw_sh4: Tween = create_tween()
+			tw_sh4.tween_property(self, "_cin_shake_intensity", 0.0, 0.55)
 		)
 	)
-	seq.tween_interval(2.6)
+	seq.tween_interval(2.65)
 
-	# === ESCENA 5: Los 3 cuerpos colgados empiezan a moverse lentamente ===
+	# === ESCENA 5: Los 3 cuerpos colgados empiezan a convulsionar violentamente ===
 	seq.tween_callback(func() -> void:
-		_set_cam_look(Vector3(-4.3, -1.85, 2.4), Vector3(-6.5, -1.75, 4.8))
+		_dolly_cin_cam(Vector3(-4.0, -1.85, 2.15), Vector3(-5.15, -1.72, 2.95), Vector3(-6.5, -1.75, 4.8), Vector3(-6.5, -1.68, 4.8), 2.55, 2.2)
+		_corpse_shake_start_t = _t
 		_corpse_shake_active = true
+		_play_sfx(_sfx_rumble, -2.5)
 		_set_subtitle("")
 	)
-	seq.tween_interval(2.5)
+	seq.tween_interval(2.6)
 
 	# === ESCENA 6: Se sueltan de los amarres y se incorporan lentamente de forma humana ===
 	seq.tween_callback(func() -> void:
 		_corpse_shake_active = false
-		_play_sfx(_sfx_snap, -1.5)
+		_cin_dutch_deg = 0.0
+		_macabre_cut()
+		_play_sfx(_sfx_snap, -1.0)
+		_play_sfx(_sfx_rumble, -1.5)
+		_cin_shake_intensity = 0.55
+		var tw_sh6: Tween = create_tween()
+		tw_sh6.tween_property(self, "_cin_shake_intensity", 0.0, 0.65)
+		_spawn_possession_burst(Vector3(-8.15, -3.2, 4.8))
+		_spawn_possession_burst(Vector3(-6.5, -3.2, 4.8))
+		_spawn_possession_burst(Vector3(-4.85, -3.2, 4.8))
 		_hide_cold_room_corpses()
 		var basement_zombies: Array[EnemyBase] = _spawn_basement_zombies()
 		for i: int in range(basement_zombies.size()):
@@ -639,20 +701,135 @@ func play_zombie_awakening() -> void:
 
 func _animate_spirit_possess_corpse(corpse_idx: int, target_pos: Vector3) -> void:
 	_spirit_node.visible = true
-	_spirit_node.scale = Vector3(0.85, 0.85, 0.85)
+	_spirit_node.scale = Vector3(0.95, 1.05, 0.95)
 	var tw: Tween = create_tween()
-	tw.tween_property(_spirit_node, "global_position", target_pos + Vector3(0.0, 0.35, -0.35), 0.75).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(_spirit_node, "global_position", target_pos, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(_spirit_node, "scale", Vector3(0.16, 0.16, 0.16), 0.55)
+	tw.tween_property(_spirit_node, "global_position", target_pos + Vector3(-0.55, 0.42, -0.45), 0.42).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_spirit_node, "global_position", target_pos + Vector3(0.45, 0.25, -0.35), 0.42).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_spirit_node, "global_position", target_pos, 0.44).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_spirit_node, "scale", Vector3(0.22, 1.55, 0.22), 0.44)
 	tw.tween_callback(func() -> void:
+		_spirit_node.visible = false
+		_macabre_cut()
+		_play_sfx(_sfx_rumble, -1.5)
+		_cin_shake_intensity = 0.45
+		var tw_sh: Tween = create_tween()
+		tw_sh.tween_property(self, "_cin_shake_intensity", 0.0, 0.45)
+		_spawn_possession_burst(target_pos)
 		if corpse_idx < _cold_room_corpses.size() and is_instance_valid(_cold_room_corpses[corpse_idx]):
 			var c: Node3D = _cold_room_corpses[corpse_idx]
+			_ignite_corpse_eyes(c)
 			var tw_c: Tween = create_tween()
-			tw_c.tween_property(c, "rotation:z", deg_to_rad(14.0), 0.14)
-			tw_c.tween_property(c, "rotation:z", deg_to_rad(-11.0), 0.16)
-			tw_c.tween_property(c, "rotation:z", 0.0, 0.22)
-		_spirit_node.visible = false
+			tw_c.tween_property(c, "rotation", Vector3(deg_to_rad(-24.0), deg_to_rad(14.0), deg_to_rad(19.0)), 0.11).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			tw_c.tween_property(c, "rotation", Vector3(deg_to_rad(16.0), deg_to_rad(-11.0), deg_to_rad(-15.0)), 0.13)
+			tw_c.tween_property(c, "rotation", Vector3(deg_to_rad(-9.0), deg_to_rad(6.0), deg_to_rad(8.0)), 0.14)
+			tw_c.tween_property(c, "rotation", Vector3.ZERO, 0.22).set_trans(Tween.TRANS_SINE)
 	)
+
+func _dolly_cin_cam(from_pos: Vector3, to_pos: Vector3, from_look: Vector3, to_look: Vector3, dur: float, dutch_deg: float = 0.0) -> void:
+	_cin_dutch_deg = dutch_deg
+	_set_cam_look(from_pos, from_look)
+	var tw: Tween = create_tween()
+	tw.tween_method(func(w: float) -> void:
+		_cin_base_cam_pos = from_pos.lerp(to_pos, w)
+		_cin_cam_look_target = from_look.lerp(to_look, w)
+		if _cin_shake_intensity <= 0.001 and _cin_cam != null:
+			_cin_cam.global_position = _cin_base_cam_pos
+			_cin_cam.look_at(_cin_cam_look_target, Vector3.UP)
+			if absf(_cin_dutch_deg) > 0.01:
+				_cin_cam.rotate_object_local(Vector3.FORWARD, deg_to_rad(_cin_dutch_deg))
+	, 0.0, 1.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _spawn_possession_burst(world_pos: Vector3) -> void:
+	var burst: CPUParticles3D = CPUParticles3D.new()
+	burst.amount = 26
+	burst.lifetime = 1.05
+	burst.one_shot = true
+	burst.explosiveness = 0.80
+	var sm: SphereMesh = SphereMesh.new()
+	sm.radius = 0.14
+	sm.height = 0.28
+	sm.radial_segments = 8
+	sm.rings = 4
+	var smat: StandardMaterial3D = StandardMaterial3D.new()
+	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smat.albedo_color = Color(0.015, 0.01, 0.018, 0.82)
+	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.material = smat
+	burst.mesh = sm
+	burst.direction = Vector3(0.0, 1.0, 0.0)
+	burst.spread = 88.0
+	burst.gravity = Vector3(0.0, 0.9, 0.0)
+	burst.initial_velocity_min = 0.5
+	burst.initial_velocity_max = 1.75
+	add_child(burst)
+	burst.global_position = world_pos
+	burst.emitting = true
+	get_tree().create_timer(2.2).timeout.connect(func() -> void:
+		if is_instance_valid(burst):
+			burst.queue_free()
+	)
+
+	var crimson: CPUParticles3D = CPUParticles3D.new()
+	crimson.amount = 12
+	crimson.lifetime = 0.65
+	crimson.one_shot = true
+	crimson.explosiveness = 0.92
+	var cm: SphereMesh = SphereMesh.new()
+	cm.radius = 0.045
+	cm.height = 0.09
+	cm.radial_segments = 6
+	cm.rings = 3
+	var cmat: StandardMaterial3D = StandardMaterial3D.new()
+	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cmat.albedo_color = Color(0.85, 0.05, 0.04, 0.9)
+	cmat.emission_enabled = true
+	cmat.emission = Color(1.0, 0.06, 0.04, 1.0)
+	cmat.emission_energy_multiplier = 3.2
+	cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cm.material = cmat
+	crimson.mesh = cm
+	crimson.direction = Vector3(0.0, 0.6, -1.0)
+	crimson.spread = 110.0
+	crimson.gravity = Vector3(0.0, 0.4, 0.0)
+	crimson.initial_velocity_min = 0.7
+	crimson.initial_velocity_max = 2.0
+	add_child(crimson)
+	crimson.global_position = world_pos
+	crimson.emitting = true
+	get_tree().create_timer(1.8).timeout.connect(func() -> void:
+		if is_instance_valid(crimson):
+			crimson.queue_free()
+	)
+
+func _ignite_corpse_eyes(corpse: Node3D) -> void:
+	if corpse == null or not is_instance_valid(corpse):
+		return
+	var existing: Node3D = corpse.get_node_or_null("PossessedEyes") as Node3D
+	if existing != null:
+		existing.visible = true
+		return
+	var holder: Node3D = Node3D.new()
+	holder.name = "PossessedEyes"
+	holder.position = Vector3(0.0, 1.56, -0.14)
+	var emat: StandardMaterial3D = StandardMaterial3D.new()
+	emat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	emat.albedo_color = Color(1.0, 0.06, 0.04, 1.0)
+	emat.emission_enabled = true
+	emat.emission = Color(1.0, 0.06, 0.04, 1.0)
+	emat.emission_energy_multiplier = 6.5
+	for side: float in [-1.0, 1.0]:
+		var eye: MeshInstance3D = MeshInstance3D.new()
+		var es: SphereMesh = SphereMesh.new()
+		es.radius = 0.024
+		es.height = 0.036
+		eye.mesh = es
+		eye.material_override = emat
+		eye.position = Vector3(side * 0.048, 0.0, 0.0)
+		holder.add_child(eye)
+	corpse.add_child(holder)
+	_cin_temp_nodes.append(holder)
+	var tw: Tween = create_tween()
+	tw.tween_property(emat, "emission_energy_multiplier", 3.4, 0.55).set_trans(Tween.TRANS_SINE)
 
 func _animate_human_stand_up(zombie: EnemyBase, delay_sec: float) -> void:
 	var vis: Node3D = zombie.get_node_or_null("Visual") as Node3D
@@ -892,11 +1069,15 @@ func _begin_cutscene() -> void:
 func _end_cutscene() -> void:
 	_is_playing = false
 	_cin_shake_intensity = 0.0
+	_cin_dutch_deg = 0.0
+	_corpse_shake_active = false
 	_cleanup_temp_nodes()
 	_active_seq = null
 	_active_cutscene_id = ""
 	_skip_context.clear()
 	_spirit_node.visible = false
+	if _spirit_smoke != null:
+		_spirit_smoke.emitting = false
 	_ui_layer.visible = false
 	_set_subtitle("")
 	var player: Node = get_tree().get_first_node_in_group("player")
@@ -910,6 +1091,7 @@ func _end_cutscene() -> void:
 		GameManager.set_game_state(GameManager.GameState.PLAYING)
 
 func _set_cam_look(cam_pos: Vector3, target_pos: Vector3) -> void:
+	_cin_dutch_deg = 0.0
 	_cin_base_cam_pos = cam_pos
 	_cin_cam_look_target = target_pos
 	_cin_cam.global_position = cam_pos
@@ -1031,34 +1213,109 @@ func _build_spirit_visual() -> void:
 	_spirit_node.visible = false
 	add_child(_spirit_node)
 
-	# Pure pitch-black unshaded shadow core (no purple or red glow)
+	# Elongated pitch-black spectral core
 	var core_mat: StandardMaterial3D = StandardMaterial3D.new()
 	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	core_mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
 
 	var core: MeshInstance3D = MeshInstance3D.new()
-	var sm: SphereMesh = SphereMesh.new()
-	sm.radius = 0.25
-	sm.height = 0.56
+	var sm: CapsuleMesh = CapsuleMesh.new()
+	sm.radius = 0.22
+	sm.height = 0.72
 	core.mesh = sm
 	core.material_override = core_mat
 	_spirit_node.add_child(core)
 
+	# Upper cowl / skull silhouette
+	var head: MeshInstance3D = MeshInstance3D.new()
+	var hm: SphereMesh = SphereMesh.new()
+	hm.radius = 0.17
+	hm.height = 0.42
+	head.mesh = hm
+	head.material_override = core_mat
+	head.position = Vector3(0.0, 0.26, 0.0)
+	_spirit_node.add_child(head)
+
+	# Faint flickering crimson eyes nestled inside the shadow
+	_spirit_eyes.clear()
+	_spirit_eye_mat = StandardMaterial3D.new()
+	_spirit_eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_spirit_eye_mat.albedo_color = Color(1.0, 0.05, 0.03, 1.0)
+	_spirit_eye_mat.emission_enabled = true
+	_spirit_eye_mat.emission = Color(1.0, 0.04, 0.02, 1.0)
+	_spirit_eye_mat.emission_energy_multiplier = 2.2
+	for side: float in [-1.0, 1.0]:
+		var eye: MeshInstance3D = MeshInstance3D.new()
+		var em: SphereMesh = SphereMesh.new()
+		em.radius = 0.022
+		em.height = 0.032
+		eye.mesh = em
+		eye.material_override = _spirit_eye_mat
+		eye.position = Vector3(side * 0.062, 0.27, -0.155)
+		_spirit_node.add_child(eye)
+		_spirit_eyes.append(eye)
+
 	# Trailing dark smoke wisps
 	var wisp_mat: StandardMaterial3D = StandardMaterial3D.new()
 	wisp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	wisp_mat.albedo_color = Color(0.01, 0.01, 0.01, 0.72)
+	wisp_mat.albedo_color = Color(0.01, 0.008, 0.014, 0.72)
 	wisp_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
+	_spirit_orbs.clear()
 	for i: int in range(7):
 		var orb: MeshInstance3D = MeshInstance3D.new()
 		var os: SphereMesh = SphereMesh.new()
-		os.radius = 0.12 + float(i % 3) * 0.04
-		os.height = os.radius * 2.1
+		os.radius = 0.12 + float(i % 3) * 0.045
+		os.height = os.radius * 2.2
 		orb.mesh = os
 		orb.material_override = wisp_mat
 		_spirit_node.add_child(orb)
 		_spirit_orbs.append(orb)
+
+	# 4 orbiting jagged shadow tendrils
+	_spirit_tendrils.clear()
+	for ti: int in range(4):
+		var pivot: Node3D = Node3D.new()
+		var tendril: MeshInstance3D = MeshInstance3D.new()
+		var tm: CylinderMesh = CylinderMesh.new()
+		tm.top_radius = 0.012
+		tm.bottom_radius = 0.075
+		tm.height = 0.82
+		tm.radial_segments = 6
+		tendril.mesh = tm
+		tendril.material_override = wisp_mat
+		tendril.position = Vector3(0.24, -0.18, 0.0)
+		tendril.rotation_degrees = Vector3(14.0, 0.0, -24.0)
+		pivot.add_child(tendril)
+		_spirit_node.add_child(pivot)
+		_spirit_tendrils.append(pivot)
+
+	# Continuous dark smoke trail CPUParticles3D
+	_spirit_smoke = CPUParticles3D.new()
+	_spirit_smoke.name = "SpiritSmokeTrail"
+	_spirit_smoke.amount = 28
+	_spirit_smoke.lifetime = 0.95
+	_spirit_smoke.local_coords = false
+	var pm: SphereMesh = SphereMesh.new()
+	pm.radius = 0.13
+	pm.height = 0.26
+	pm.radial_segments = 6
+	pm.rings = 3
+	var pmat: StandardMaterial3D = StandardMaterial3D.new()
+	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pmat.albedo_color = Color(0.015, 0.01, 0.02, 0.65)
+	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pm.material = pmat
+	_spirit_smoke.mesh = pm
+	_spirit_smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_spirit_smoke.emission_sphere_radius = 0.22
+	_spirit_smoke.direction = Vector3(0.0, 1.0, 0.0)
+	_spirit_smoke.spread = 48.0
+	_spirit_smoke.gravity = Vector3(0.0, 0.45, 0.0)
+	_spirit_smoke.initial_velocity_min = 0.15
+	_spirit_smoke.initial_velocity_max = 0.55
+	_spirit_smoke.emitting = false
+	_spirit_node.add_child(_spirit_smoke)
 
 func _setup_audio() -> void:
 	_audio_player = AudioStreamPlayer.new()

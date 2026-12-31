@@ -204,6 +204,10 @@ var _is_spawned: bool = true
 var _pending_spawn_timer: float = -1.0
 var _hit_anim_timer: float = 0.0
 var _hit_flash_timer: float = 0.0
+var _hit_knockback_vel: Vector3 = Vector3.ZERO
+var _hit_knockback_timer: float = 0.0
+var _hurt_player: AudioStreamPlayer3D = null
+var _hurt_stream: AudioStreamWAV = null
 var _death_tween: Tween = null
 var _eye_meshes: Array[MeshInstance3D] = []
 var _drose_detach_parts: Array[MeshInstance3D] = []
@@ -696,6 +700,18 @@ func _physics_process(delta: float) -> void:
 			_set_hit_flash(false)
 	if _drose_cinematic_override:
 		velocity = Vector3.ZERO
+		return
+	if _hit_knockback_timer > 0.0:
+		_hit_knockback_timer = maxf(0.0, _hit_knockback_timer - delta)
+		velocity.x = _hit_knockback_vel.x
+		velocity.z = _hit_knockback_vel.z
+		_hit_knockback_vel = _hit_knockback_vel.lerp(Vector3.ZERO, 1.0 - exp(-12.0 * delta))
+		_apply_gravity(delta)
+		move_and_slide()
+		if _hit_anim_timer > 0.0:
+			_hit_anim_timer = maxf(0.0, _hit_anim_timer - delta)
+			if visual != null and enemy_role != "drose":
+				visual.rotation.x = deg_to_rad(-22.0) * clampf(_hit_knockback_timer / 0.22, 0.0, 1.0)
 		return
 	if _hit_anim_timer > 0.0:
 		_hit_anim_timer = maxf(0.0, _hit_anim_timer - delta)
@@ -1579,10 +1595,20 @@ func _perform_jumpscare() -> void:
 	var eye_diff: float = _eye_height() - (cam_pos.y - player.global_position.y)
 	var pitch_rad: float = atan2(eye_diff, lunge_dist)
 	head.rotation.x = clampf(pitch_rad * 0.8, deg_to_rad(-26.0), deg_to_rad(6.0))
-	# Ensure the visual faces the camera and add a violent head tilt for an unsettling silhouette
+	# Ensure the visual faces the camera and add a violent head tilt/shake for an unsettling silhouette
+	if _hurt_player != null and _hurt_stream != null:
+		_hurt_player.stream = _hurt_stream
+		_hurt_player.pitch_scale = randf_range(0.75, 0.92)
+		_hurt_player.volume_db = 0.0
+		_hurt_player.play()
 	if visual != null:
 		visual.rotation.z = deg_to_rad(7.0)
 		visual.rotation.x = deg_to_rad(-4.0)
+		var tw_js: Tween = create_tween()
+		for _j: int in range(4):
+			tw_js.tween_property(visual, "rotation:z", deg_to_rad(10.0), 0.05)
+			tw_js.tween_property(visual, "rotation:z", deg_to_rad(-10.0), 0.05)
+		tw_js.tween_property(visual, "rotation:z", deg_to_rad(6.0), 0.06)
 
 # ---------------------------------------------------------------------------
 # Visuals
@@ -2223,7 +2249,6 @@ func _build_zombie_corpse_visual() -> void:
 	var mat_denim: Material = load("res://assets/materials/mat_corpse_denim.tres") as Material
 	var mat_denim_light: Material = load("res://assets/materials/mat_corpse_denim_light.tres") as Material
 	var mat_frozen: Material = load("res://assets/materials/mat_corpse_frozen.tres") as Material
-	var face_v4: Texture2D = load("res://assets/textures/face_victim4.png") as Texture2D
 
 	match zombie_variant:
 		1:
@@ -2254,7 +2279,6 @@ func _build_zombie_corpse_visual() -> void:
 			cb.set("skin_material", mat_frozen)
 			cb.set("wrapped", true)
 			cb.set("body_scale", 0.80)
-			cb.set("face_texture", face_v4)
 		_:
 			cb.set("gender", "male")
 			cb.set("shirt_material", mat_shirt)
@@ -2485,9 +2509,21 @@ func _count_active_hunters() -> int:
 # Combat: Damage (3 hits), Hit Reaction, Permanent Death, Delayed Padre & Cohesion
 # ---------------------------------------------------------------------------
 
-func take_damage(amount: int, attacker_pos: Vector3) -> void:
+func take_damage(amount: int, attacker_pos: Vector3, knockback_strength: float = 1.0) -> void:
 	if not is_alive() or _caught_player or not _game_active:
 		return
+	var away_dir: Vector3 = global_position - attacker_pos
+	away_dir.y = 0.0
+	if away_dir.length_squared() < 0.001:
+		away_dir = global_transform.basis.z
+	away_dir = away_dir.normalized()
+	_hit_knockback_vel = away_dir * (3.2 * knockback_strength)
+	_hit_knockback_timer = 0.22
+	if _hurt_player != null and _hurt_stream != null:
+		_hurt_player.stream = _hurt_stream
+		_hurt_player.pitch_scale = randf_range(0.92, 1.08)
+		_hurt_player.volume_db = -1.5
+		_hurt_player.play()
 	if enemy_role == "drose":
 		_flinch_timer = 0.32
 		_face_point_instant(attacker_pos)
@@ -2866,6 +2902,61 @@ func _setup_footstep_audio() -> void:
 		wav.data = data
 		_step_streams.append(wav)
 	_step_cache[enemy_role] = _step_streams.duplicate()
+
+	_hurt_player = AudioStreamPlayer3D.new()
+	_hurt_player.name = "HurtPlayer"
+	_hurt_player.position = Vector3(0.0, _body_height * 0.75, 0.0)
+	_hurt_player.max_distance = 16.0
+	_hurt_player.unit_size = 4.0
+	_hurt_player.volume_db = -1.5
+	add_child(_hurt_player)
+	_hurt_stream = _synth_hurt_sound(enemy_role)
+
+func _synth_hurt_sound(role: String) -> AudioStreamWAV:
+	var sr: int = 22050
+	var dur: float = 0.28
+	var freq: float = 155.0
+	match role:
+		"father":
+			freq = 115.0
+			dur = 0.32
+		"mother":
+			freq = 250.0
+			dur = 0.28
+		"daughter":
+			freq = 330.0
+			dur = 0.26
+		"son":
+			freq = 190.0
+			dur = 0.25
+		"dog":
+			freq = 440.0
+			dur = 0.24
+		"zombie":
+			freq = 92.0
+			dur = 0.36
+		"drose":
+			freq = 140.0
+			dur = 0.34
+	var total: int = int(sr * dur)
+	var data: PackedByteArray = PackedByteArray()
+	data.resize(total * 2)
+	var lp: float = 0.0
+	for i: int in range(total):
+		var t: float = float(i) / float(sr)
+		var env: float = sin(PI * clampf(t / dur, 0.0, 1.0)) * exp(-t * 3.8)
+		var f_mod: float = freq * (1.0 - t * 0.45 + sin(t * 48.0) * 0.08)
+		var noise: float = randf() * 2.0 - 1.0
+		lp = lerpf(lp, noise, 0.26 if role != "drose" else 0.14)
+		var tone: float = sin(TAU * f_mod * t) * 0.55 + sin(TAU * f_mod * 2.0 * t) * 0.22
+		var s: float = clampf((tone + lp * (0.48 if role != "dog" else 0.28)) * env * 0.88, -1.0, 1.0)
+		data.encode_s16(i * 2, int(s * 32767.0))
+	var wav: AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
+	wav.stereo = false
+	wav.data = data
+	return wav
 
 func _update_footstep_audio(delta: float) -> void:
 	if _footstep_player == null or _step_streams.is_empty():

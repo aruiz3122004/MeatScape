@@ -8,6 +8,7 @@ extends StaticBody3D
 @export var note_id: String = ""
 @export var note_title: String = ""
 @export var note_body: String = ""
+@export var image_path: String = ""
 @export var door_pivot_path: NodePath
 @export var open_angle_deg: float = 95.0
 @export var slide_offset: Vector3 = Vector3(0.0, 0.0, -1.8)
@@ -213,6 +214,8 @@ func interact(_player: Node3D) -> void:
 			_handle_ritual_fireplace()
 		"note":
 			_handle_note()
+		"image_note":
+			_handle_image_note(_player)
 		_:
 			if not info_message.is_empty():
 				GameManager.show_message(info_message, 4.0)
@@ -328,6 +331,11 @@ func _handle_note() -> void:
 	var added: bool = GameManager.add_note(note_id, note_title, note_body)
 	if not added:
 		GameManager.show_message("Ya guardaste esta nota. Pulsa [N] para abrir el cuaderno.", 3.0)
+
+func _handle_image_note(player: Node3D) -> void:
+	GameManager.add_note(note_id, note_title, note_body)
+	if player != null and player.has_method("show_image_note"):
+		player.call("show_image_note", image_path, note_title)
 
 func _handle_ritual_candle() -> void:
 	remove_from_group("interactable")

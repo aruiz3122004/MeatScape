@@ -3,8 +3,8 @@
 **Terror de supervivencia en primera persona (3D) con vigilancia estratégica CCTV.**  
 Desarrollado en **Godot 4.4** (`gl_compatibility`).
 
-> **Versión actual:** `V1.2` — Disponible para **Windows (64-bit)** y **macOS (Universal)** en [Releases](../../releases/tag/V1.2).  
-> **Notas del parche:** [docs/PATCH_NOTES_V1.2.md](./docs/PATCH_NOTES_V1.2.md) · **Licencia:** [MIT](./LICENSE)
+> **Versión actual:** `V1.3` — Disponible para **Windows (64-bit)** y **macOS (Universal)** en [Releases](../../releases/tag/V1.3).  
+> **Notas del parche:** [docs/PATCH_NOTES_V1.3.md](./docs/PATCH_NOTES_V1.3.md) · **Licencia:** [MIT](./LICENSE)
 
 ---
 
@@ -54,7 +54,7 @@ La casa está habitada por distintos tipos de amenazas, cada una con comportamie
 | **El Hijo** | Planta Media (interior) y Sótano | Vigila pasillos, habitaciones y zonas cercanas al sótano y cuarto secreto. |
 | **La Hija** | Planta Alta y Ático | Protege el cuarto de cámaras CCTV, la galería y el acceso al ático. |
 | **El Perro** | Patio exterior | Rápido y territorial; custodia el patio y la caseta donde se oculta el fusible. |
-| **El Padre (El Jefe)** | Toda la casa + Cuarto de Cámaras | **No aparece al inicio.** Llega por la Puerta Principal tras **2 bajas** en la familia. Tiene **9 vidas (3 fases × 3 golpes)**: cada 3 golpes **desaparece en una cinemática de humo negro** y reaparece en otro lugar aleatorio de la casa, **más rápido y agresivo**, **yendo primero por ti**; solo si no te ve regresa a las cámaras (con animación). **Posee la Llave Maestra**: debes derrotarlo sí o sí para escapar. |
+| **El Padre (Ronald)** | Toda la casa + Cuarto de Cámaras | **No aparece al inicio.** Llega por la Puerta Principal tras **2 bajas** en la familia. Tiene **9 vidas (3 fases × 3 golpes)**: cada 3 golpes **desaparece en una cinemática de humo negro** y reaparece en otro lugar aleatorio de la casa, **más rápido y agresivo**, **yendo primero por ti**; solo si no te ve regresa a las cámaras (con animación). **Posee la Llave Maestra**: debes derrotarlo sí o sí para escapar. |
 
 </details>
 
@@ -90,8 +90,8 @@ El juego cuenta con **3 finales narrativos** (más la pantalla de derrota están
 
 | Final | Cómo se activa | Qué ocurre |
 | :--- | :--- | :--- |
-| **Final Verdadero — Escape Limpio (Drosé Desterrado)** | Desactivar el ritual de Drosé en el **Cuarto del Ritual** (recoger el libro, apagar las 7 velas y quemar el Libro del Ritual en la chimenea de la sala). | Drosé es desterrado, la luz vuelve a la casa y la policía llega al amanecer sin presencia maligna en la ventana. |
-| **Final Normal — Escape con Drosé Libre** | Escapar por la **Puerta Principal** completando los 3 bloqueos **sin** haber realizado el ritual de destierro. | Logras huir y llega la policía al amanecer, pero al hacer zoom en la ventana del segundo piso aparece la silueta de **Drosé** observando con ojos rojos. |
+| **Final Verdadero — Escape Limpio (Drosé Desterrado)** | Desactivar el ritual de Drosé en el **Cuarto del Ritual** (recoger el libro, apagar las 7 velas y quemar el Libro del Ritual en la chimenea de la sala). | Drosé es desterrado, se restaura la energía y se reproduce la secuencia final de **James**, **Caelum** (`"Hace 1 Año..."`), el despertar de ojos rojos, la ambulancia con Drosé en la ventana y el cierre **`"Continuará..."`**. |
+| **Final Normal — Escape con Drosé Libre** | Escapar por la **Puerta Principal** completando los 3 bloqueos **sin** haber realizado el ritual de destierro. | Logras huir y se reproduce la secuencia final de **James**, **Caelum** (`"Hace 1 Año..."`), el despertar de ojos rojos, la ambulancia con **Drosé** en la ventana y el cierre **`"Continuará..."`**. |
 | **Final Malo — Poseído** | Ser atrapado por **Drosé** una vez que despierta. | Cinemática de 5 escenas: Drosé entra en tu cuerpo, te revela el pacto original del Padre en el círculo de velas, posee a la familia y sella parte de sí mismo de vuelta en el jarrón negro. |
 | **Derrota (Game Over)** | Ser atrapado por cualquier miembro de la familia o zombi. | Pantalla de jumpscare/captura con opción de reintentar o volver al menú principal (incluye un mensaje especial si te atrapa el perro). |
 
@@ -164,18 +164,18 @@ El juego incluye **soporte completo para mando / control de PlayStation** y un m
 </details>
 
 <details>
-<summary><h2>⬇️ Descargar y Jugar (Release V1.2 — Windows y macOS)</h2></summary>
+<summary><h2>⬇️ Descargar y Jugar (Release V1.3 — Windows y macOS)</h2></summary>
 
-1. Ve a la pestaña de **[Releases](../../releases/tag/V1.2)** de este repositorio.
+1. Ve a la pestaña de **[Releases](../../releases/tag/V1.3)** de este repositorio.
 2. Descarga el paquete correspondiente a tu sistema operativo:
-   - **Windows 10/11 (64-bit):** **`MeatScape-V1.2-Windows.zip`** (contiene `MeatScape.exe` con icono de Drosé, metadatos PE y `MeatScape.exe.manifest`). Descomprime y ejecuta `MeatScape.exe`.
-   - **macOS (Universal — Intel y Apple Silicon):** **`MeatScape-V1.2-macOS.zip`**. Descomprime para obtener `MeatScape.app`.
+   - **Windows 10/11 (64-bit):** **`MeatScape-V1.3-Windows.zip`** (contiene `MeatScape.exe` con icono de Drosé, metadatos PE y `MeatScape.exe.manifest`). Descomprime y ejecuta `MeatScape.exe`.
+   - **macOS (Universal — Intel y Apple Silicon):** **`MeatScape-V1.3-macOS.zip`**. Descomprime para obtener `MeatScape.app`.
 3. **Verificación de integridad:** Puedes comprobar el hash SHA-256 de cada archivo con `SHA256SUMS.txt` incluido en la release.
 
 <details>
 <summary><h3>🛡️ ¿Por qué aparece aviso de "archivo no reconocido" en Windows o macOS?</h3></summary>
 
-- **Windows (SmartScreen / Navegador):** Aunque el juego incluye icono oficial, metadatos de aplicación (`ProductName`, `FileDescription`, `Copyright`, `Version 1.2.0.0`) y manifiesto XML (`requestedExecutionLevel asInvoker`), los navegadores y Windows SmartScreen muestran advertencias en ejecutables indie que **no están firmados con un certificado de firma de código de pago (OV/EV)**. Se empaqueta en `.zip` y se adjunta `SHA256SUMS.txt` para facilitar la descarga segura y verificación.
+- **Windows (SmartScreen / Navegador):** Aunque el juego incluye icono oficial, metadatos de aplicación (`ProductName`, `FileDescription`, `Copyright`, `Version 1.3.0.0`) y manifiesto XML (`requestedExecutionLevel asInvoker`), los navegadores y Windows SmartScreen muestran advertencias en ejecutables indie que **no están firmados con un certificado de firma de código de pago (OV/EV)**. Se empaqueta en `.zip` y se adjunta `SHA256SUMS.txt` para facilitar la descarga segura y verificación.
   - Si aparece SmartScreen: haz clic en **"Más información"** → **"Ejecutar de todas formas"**.
 - **macOS (Gatekeeper):** Al exportarse desde Windows sin certificado de Apple Developer ID/notarización, macOS puede bloquear la primera apertura.
   - Opción 1: **Clic derecho** sobre `MeatScape.app` → **Abrir** → **Abrir**.
@@ -190,7 +190,8 @@ El juego incluye **soporte completo para mando / control de PlayStation** y un m
 <details>
 <summary><h2>📝 Historial de Versiones</h2></summary>
 
-- **`V1.2` (Actual):** Corrección integral de errores visuales del mapa (lámparas del sótano/techo, recortes CSG en muros/losas, marcos/hojas de puertas sin Z-fighting, descanso de escaleras, cámaras ancladas con holgura `0.32 m`, ducto de ventilación con `DuctEntryFloorRelief` y marcos de 3 lados, umbral de patio de concreto/madera, techo del Cuarto del Ritual, sombras de linterna y delantal del Padre/Madre) + nuevo rig articulado y cinemáticas pulidas de **Drosé** (debilitado y desvanecimiento progresivo con quema del libro en la chimenea) sobre la base completa de V1.1. Ver [notas del parche](./docs/PATCH_NOTES_V1.2.md).
+- **`V1.3` (Actual):** Nueva cinemática final extendida con **James** buscando el cadáver de su hermano **Ronald**, escena **`"Hace 1 Año..."`** con **Caelum** entregando el segundo ejemplar del libro, encendido simultáneo de ojos rojos en James y Ronald, ambulancia con **Drosé** en la ventana y parpadeo sutil de `caelum_ojo_cristal.png` más cierre **`"Continuará..."`** en ambos finales; cinemáticas de posesión de **Drosé** rediseñadas; personajes extraídos a `personajes/` (`ronald`, `james`, `drose`, `cadaver_1..4`); cuadros y nota de Drosé en el ático; recorte de periódico de **Arthur Cox** sobre la heladera móvil y eliminación del rostro realista en el 4to cadáver; renombre de `"El Jefe"` a **Ronald**; y combate cuerpo a cuerpo más realista. Ver [notas del parche](./docs/PATCH_NOTES_V1.3.md).
+- **`V1.2`:** Corrección integral de errores visuales del mapa (lámparas del sótano/techo, recortes CSG en muros/losas, marcos/hojas de puertas sin Z-fighting, descanso de escaleras, cámaras ancladas con holgura `0.32 m`, ducto de ventilación con `DuctEntryFloorRelief` y marcos de 3 lados, umbral de patio de concreto/madera, techo del Cuarto del Ritual, sombras de linterna y delantal del Padre/Madre) + nuevo rig articulado y cinemáticas pulidas de **Drosé** (debilitado y desvanecimiento progresivo con quema del libro en la chimenea) sobre la base completa de V1.1. Ver [notas del parche](./docs/PATCH_NOTES_V1.2.md).
 - **`V1.1`:** Balanceo de dificultad y experiencia de juego — El Padre con 9 vidas (3 fases × 3 golpes), cinemática de desvanecimiento negro, caza prioritaria antes de volver a cámaras y drop exclusivo de la Llave Maestra; 3 machetes colgados en el cuarto secreto (se rompe 1 por fase); Pala sin límite de uso revelada con humo blanco en el patio; puerta del cuarto secreto asegurada con tablas (mantener acción ~7s); soporte de mando PlayStation y remapeo persistente de botones; aviso `[P] Pausa` en HUD; texto actualizado del pasadizo de Drosé. Ver [notas del parche](./docs/PATCH_NOTES_V1.1.md).
 - **`V1.0`:** Lanzamiento inicial completo para Windows y macOS.
 

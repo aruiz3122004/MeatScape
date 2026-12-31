@@ -1,0 +1,524 @@
+[gd_scene load_steps=53 format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_052m1"]
+albedo_color = Color(0.012, 0.01, 0.016, 1)
+roughness = 0.96
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_nf3a1"]
+radius = 0.13
+height = 0.26
+radial_segments = 12
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cc7es"]
+albedo_color = Color(0.01, 0.008, 0.014, 1)
+roughness = 0.96
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_bov0l"]
+radius = 0.082
+height = 0.48
+radial_segments = 12
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_w1xxn"]
+radius = 0.068
+height = 0.5
+radial_segments = 12
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_0vdsn"]
+radius = 0.082
+height = 0.48
+radial_segments = 12
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_kqegn"]
+radius = 0.068
+height = 0.5
+radial_segments = 12
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_pknve"]
+radius = 0.22
+height = 0.58
+radial_segments = 12
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_nx31w"]
+size = Vector3(0.62, 0.22, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6jqkr"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.24, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_468ki"]
+size = Vector3(0.022, 0.34, 0.018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sjh4d"]
+size = Vector3(0.018, 0.26, 0.018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ipmgp"]
+size = Vector3(0.28, 0.018, 0.018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dsna1"]
+size = Vector3(0.018, 0.18, 0.018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5fstf"]
+size = Vector3(0.018, 0.18, 0.018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_q0iji"]
+size = Vector3(0.02, 0.32, 0.018)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_ka6ga"]
+radius = 0.06
+height = 0.42
+radial_segments = 12
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_st1h7"]
+radius = 0.048
+height = 0.42
+radial_segments = 12
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_47o6s"]
+size = Vector3(0.018, 0.14, 0.018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u82xp"]
+size = Vector3(0.018, 0.14, 0.018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v40o0"]
+size = Vector3(0.018, 0.14, 0.018)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_wlx7y"]
+radius = 0.06
+height = 0.42
+radial_segments = 12
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_gubnr"]
+radius = 0.048
+height = 0.42
+radial_segments = 12
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_xp5t8"]
+size = Vector3(0.018, 0.14, 0.018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nymom"]
+size = Vector3(0.018, 0.14, 0.018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ix0c3"]
+size = Vector3(0.018, 0.14, 0.018)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xywik"]
+albedo_color = Color(0.012, 0.01, 0.016, 1)
+roughness = 0.94
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fwrmi"]
+top_radius = 0.06
+bottom_radius = 0.075
+height = 0.14
+radial_segments = 12
+rings = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_mu70w"]
+radius = 0.155
+height = 0.31
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_qfaew"]
+size = Vector3(0.13, 0.08, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u7wiw"]
+size = Vector3(0.014, 0.16, 0.014)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4bfnp"]
+shading_mode = 0
+albedo_color = Color(1, 0.07, 0.04, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_nqlhh"]
+radius = 0.028
+height = 0.056
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_bo052"]
+radius = 0.028
+height = 0.056
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1ipt6"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.015, 0.01, 0.018, 0.78)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kxgtr"]
+size = Vector3(0.08, 0.34, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_45uyv"]
+size = Vector3(0.08, 0.36, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m7gbe"]
+size = Vector3(0.07, 0.4, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yd6tk"]
+size = Vector3(0.07, 0.38, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f5jta"]
+size = Vector3(0.09, 0.46, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_j2afb"]
+size = Vector3(0.09, 0.44, 0.06)
+
+[sub_resource type="SphereMesh" id="SphereMesh_mxhnr"]
+radius = 0.095
+height = 0.19
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_uul64"]
+radius = 0.123
+height = 0.246
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_udyu6"]
+radius = 0.151
+height = 0.302
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_rfays"]
+radius = 0.095
+height = 0.19
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_v0hqc"]
+radius = 0.123
+height = 0.246
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_g6mhh"]
+radius = 0.151
+height = 0.302
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_rrq1x"]
+radius = 0.095
+height = 0.19
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_4h0si"]
+radius = 0.123
+height = 0.246
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_8egd5"]
+material = SubResource("StandardMaterial3D_1ipt6")
+radius = 0.11
+height = 0.22
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_synd6"]
+shading_mode = 0
+albedo_color = Color(1, 0.38, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ebxhm"]
+material = SubResource("StandardMaterial3D_synd6")
+size = Vector3(0.032, 0.032, 0.032)
+
+[node name="Drose" type="Node3D"]
+
+[node name="DroseHips" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 0)
+
+[node name="@MeshInstance3D@23" type="MeshInstance3D" parent="DroseHips"]
+material_override = SubResource("StandardMaterial3D_052m1")
+mesh = SubResource("CapsuleMesh_nf3a1")
+
+[node name="@Node3D@24" type="Node3D" parent="DroseHips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, -0.02, 0)
+
+[node name="@MeshInstance3D@25" type="MeshInstance3D" parent="DroseHips/@Node3D@24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("CapsuleMesh_bov0l")
+
+[node name="@Node3D@26" type="Node3D" parent="DroseHips/@Node3D@24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.46, 0)
+
+[node name="@MeshInstance3D@27" type="MeshInstance3D" parent="DroseHips/@Node3D@24/@Node3D@26"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("CapsuleMesh_w1xxn")
+
+[node name="@Node3D@28" type="Node3D" parent="DroseHips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, -0.02, 0)
+
+[node name="@MeshInstance3D@29" type="MeshInstance3D" parent="DroseHips/@Node3D@28"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("CapsuleMesh_0vdsn")
+
+[node name="@Node3D@30" type="Node3D" parent="DroseHips/@Node3D@28"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.46, 0)
+
+[node name="@MeshInstance3D@31" type="MeshInstance3D" parent="DroseHips/@Node3D@28/@Node3D@30"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("CapsuleMesh_kqegn")
+
+[node name="DroseSpine" type="Node3D" parent="DroseHips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+
+[node name="@MeshInstance3D@32" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+material_override = SubResource("StandardMaterial3D_052m1")
+mesh = SubResource("CapsuleMesh_pknve")
+
+[node name="@MeshInstance3D@33" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+material_override = SubResource("StandardMaterial3D_052m1")
+mesh = SubResource("BoxMesh_nx31w")
+
+[node name="@MeshInstance3D@34" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(0.951057, -0.309017, 0, 0.309017, 0.951057, 0, 0, 0, 1, -0.04, 0.38, -0.205)
+visible = false
+material_override = SubResource("StandardMaterial3D_6jqkr")
+mesh = SubResource("BoxMesh_468ki")
+
+[node name="@MeshInstance3D@35" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(0.913545, 0.406737, 0, -0.406737, 0.913545, 0, 0, 0, 1, 0.07, 0.32, -0.205)
+visible = false
+material_override = SubResource("StandardMaterial3D_6jqkr")
+mesh = SubResource("BoxMesh_sjh4d")
+
+[node name="@MeshInstance3D@36" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(0.990268, -0.139173, 0, 0.139173, 0.990268, 0, 0, 0, 1, 0, 0.5, -0.195)
+visible = false
+material_override = SubResource("StandardMaterial3D_6jqkr")
+mesh = SubResource("BoxMesh_ipmgp")
+
+[node name="@MeshInstance3D@37" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(0.848048, -0.529919, 0, 0.529919, 0.848048, 0, 0, 0, 1, -0.22, 0.56, -0.165)
+visible = false
+material_override = SubResource("StandardMaterial3D_6jqkr")
+mesh = SubResource("BoxMesh_dsna1")
+
+[node name="@MeshInstance3D@38" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(0.882948, 0.469472, 0, -0.469472, 0.882948, 0, 0, 0, 1, 0.22, 0.54, -0.165)
+visible = false
+material_override = SubResource("StandardMaterial3D_6jqkr")
+mesh = SubResource("BoxMesh_5fstf")
+
+[node name="@MeshInstance3D@39" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(0.970296, 0.241922, 0, -0.241922, 0.970296, 0, 0, 0, 1, 0, 0.34, 0.205)
+visible = false
+material_override = SubResource("StandardMaterial3D_6jqkr")
+mesh = SubResource("BoxMesh_q0iji")
+
+[node name="@Node3D@40" type="Node3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 0.54, 0)
+
+[node name="@MeshInstance3D@41" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@40"]
+transform = Transform3D(0.996195, 0.0871557, 0, -0.0871557, 0.996195, 0, 0, 0, 1, 0, -0.2, 0)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("CapsuleMesh_ka6ga")
+
+[node name="@Node3D@42" type="Node3D" parent="DroseHips/DroseSpine/@Node3D@40"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, -0.38, 0)
+
+[node name="@MeshInstance3D@43" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@40/@Node3D@42"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("CapsuleMesh_st1h7")
+
+[node name="@MeshInstance3D@44" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@40/@Node3D@42"]
+transform = Transform3D(0.990268, 0.139173, 0, -0.127141, 0.904655, -0.406737, -0.0566068, 0.402778, 0.913545, -0.028, -0.44, -0.02)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("BoxMesh_47o6s")
+
+[node name="@MeshInstance3D@45" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@40/@Node3D@42"]
+transform = Transform3D(1, 0, 0, 0, 0.913545, -0.406737, 0, 0.406737, 0.913545, 0, -0.44, -0.02)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("BoxMesh_u82xp")
+
+[node name="@MeshInstance3D@46" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@40/@Node3D@42"]
+transform = Transform3D(0.990268, -0.139173, 0, 0.127141, 0.904655, -0.406737, 0.0566068, 0.402778, 0.913545, 0.028, -0.44, -0.02)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("BoxMesh_v40o0")
+
+[node name="@Node3D@47" type="Node3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.54, 0)
+
+[node name="@MeshInstance3D@48" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@47"]
+transform = Transform3D(0.996195, -0.0871557, 0, 0.0871557, 0.996195, 0, 0, 0, 1, 0, -0.2, 0)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("CapsuleMesh_wlx7y")
+
+[node name="@Node3D@49" type="Node3D" parent="DroseHips/DroseSpine/@Node3D@47"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, -0.38, 0)
+
+[node name="@MeshInstance3D@50" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@47/@Node3D@49"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("CapsuleMesh_gubnr")
+
+[node name="@MeshInstance3D@51" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@47/@Node3D@49"]
+transform = Transform3D(0.990268, 0.139173, 0, -0.127141, 0.904655, -0.406737, -0.0566068, 0.402778, 0.913545, -0.028, -0.44, -0.02)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("BoxMesh_xp5t8")
+
+[node name="@MeshInstance3D@52" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@47/@Node3D@49"]
+transform = Transform3D(1, 0, 0, 0, 0.913545, -0.406737, 0, 0.406737, 0.913545, 0, -0.44, -0.02)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("BoxMesh_nymom")
+
+[node name="@MeshInstance3D@53" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@47/@Node3D@49"]
+transform = Transform3D(0.990268, -0.139173, 0, 0.127141, 0.904655, -0.406737, 0.0566068, 0.402778, 0.913545, 0.028, -0.44, -0.02)
+material_override = SubResource("StandardMaterial3D_cc7es")
+mesh = SubResource("BoxMesh_ix0c3")
+
+[node name="@Node3D@54" type="Node3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0)
+
+[node name="@MeshInstance3D@55" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@54"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+material_override = SubResource("StandardMaterial3D_xywik")
+mesh = SubResource("CylinderMesh_fwrmi")
+
+[node name="@Node3D@56" type="Node3D" parent="DroseHips/DroseSpine/@Node3D@54"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+
+[node name="@MeshInstance3D@57" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@54/@Node3D@56"]
+material_override = SubResource("StandardMaterial3D_xywik")
+mesh = SubResource("SphereMesh_mu70w")
+
+[node name="@MeshInstance3D@58" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@54/@Node3D@56"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -0.04)
+material_override = SubResource("StandardMaterial3D_xywik")
+mesh = SubResource("BoxMesh_qfaew")
+
+[node name="@MeshInstance3D@59" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@54/@Node3D@56"]
+transform = Transform3D(0.978148, -0.207912, 0, 0.207912, 0.978148, 0, 0, 0, 1, 0, 0.06, -0.148)
+visible = false
+material_override = SubResource("StandardMaterial3D_6jqkr")
+mesh = SubResource("BoxMesh_u7wiw")
+
+[node name="@MeshInstance3D@60" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@54/@Node3D@56"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, 0.02, -0.14)
+material_override = SubResource("StandardMaterial3D_4bfnp")
+mesh = SubResource("SphereMesh_nqlhh")
+
+[node name="@MeshInstance3D@61" type="MeshInstance3D" parent="DroseHips/DroseSpine/@Node3D@54/@Node3D@56"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.02, -0.14)
+material_override = SubResource("StandardMaterial3D_4bfnp")
+mesh = SubResource("SphereMesh_bo052")
+
+[node name="@MeshInstance3D@62" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(0.951057, -0.309017, 0, 0.297046, 0.914214, 0.275637, -0.0851766, -0.262147, 0.961262, -0.28, 0.52, 0.16)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("BoxMesh_kxgtr")
+
+[node name="@MeshInstance3D@63" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(0.939693, 0.34202, 0, -0.331861, 0.91178, 0.241922, 0.0827422, -0.227332, 0.970296, 0.28, 0.5, 0.16)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("BoxMesh_45uyv")
+
+[node name="@MeshInstance3D@64" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(0.984808, -0.173648, 0, 0.163176, 0.925417, 0.34202, -0.0593912, -0.336824, 0.939693, -0.14, 0.34, 0.22)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("BoxMesh_m7gbe")
+
+[node name="@MeshInstance3D@65" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(0.978148, 0.207912, 0, -0.192772, 0.906923, 0.374607, 0.0778851, -0.366421, 0.927184, 0.14, 0.3, 0.22)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("BoxMesh_yd6tk")
+
+[node name="@MeshInstance3D@66" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(0.970296, -0.241922, 0, 0.238247, 0.955555, 0.173648, -0.0420093, -0.16849, 0.984808, -0.24, 0.08, 0.12)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("BoxMesh_f5jta")
+
+[node name="@MeshInstance3D@67" type="MeshInstance3D" parent="DroseHips/DroseSpine"]
+transform = Transform3D(0.970296, 0.241922, 0, -0.236635, 0.949092, 0.207912, 0.0502984, -0.201736, 0.978148, 0.24, 0.06, 0.12)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("BoxMesh_j2afb")
+
+[node name="@MeshInstance3D@68" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.85, 0)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("SphereMesh_mxhnr")
+
+[node name="@MeshInstance3D@69" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.296985, 1.13, 0.296985)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("SphereMesh_uul64")
+
+[node name="@MeshInstance3D@70" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95937e-17, 1.41, 0.32)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("SphereMesh_udyu6")
+
+[node name="@MeshInstance3D@71" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.296985, 1.69, 0.296985)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("SphereMesh_rfays")
+
+[node name="@MeshInstance3D@72" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.85, 3.91874e-17)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("SphereMesh_v0hqc")
+
+[node name="@MeshInstance3D@73" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.296985, 1.13, -0.296985)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("SphereMesh_g6mhh")
+
+[node name="@MeshInstance3D@74" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.87811e-17, 1.41, -0.32)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("SphereMesh_rrq1x")
+
+[node name="@MeshInstance3D@75" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.296985, 1.69, -0.296985)
+material_override = SubResource("StandardMaterial3D_1ipt6")
+mesh = SubResource("SphereMesh_4h0si")
+
+[node name="DroseSmoke" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+emitting = false
+amount = 28
+lifetime = 1.4
+mesh = SubResource("SphereMesh_8egd5")
+emission_shape = 3
+emission_box_extents = Vector3(0.28, 0.55, 0.24)
+direction = Vector3(0, 1, 0)
+spread = 32.0
+gravity = Vector3(0, 0.85, 0)
+initial_velocity_min = 0.35
+initial_velocity_max = 1.15
+
+[node name="DroseEmbers" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+emitting = false
+amount = 24
+lifetime = 1.1
+mesh = SubResource("BoxMesh_ebxhm")
+emission_shape = 3
+emission_box_extents = Vector3(0.32, 0.6, 0.28)
+direction = Vector3(0, 1, 0)
+spread = 48.0
+gravity = Vector3(0, 1.6, 0)
+initial_velocity_min = 0.5
+initial_velocity_max = 1.65

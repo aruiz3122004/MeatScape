@@ -214,7 +214,7 @@ func _start_sequence() -> void:
 	# === ESCENA 2: Llega el Jefe y nos invita a cenar con su familia ===
 	seq.tween_callback(func() -> void:
 		_butcher_chopping = false
-		_set_subtitle("El Jefe: «Buen trabajo hoy. Mi esposa preparó una cena especial... ven a cenar con mi familia esta noche.»")
+		_set_subtitle("Ronald: «Buen trabajo hoy. Mi esposa preparó una cena especial... ven a cenar con mi familia esta noche.»")
 		var tw_b: Tween = create_tween().set_parallel(true)
 		tw_b.tween_property(_butcher_boss, "position", Vector3(0.0, 0.0, -1.35), 1.5).set_trans(Tween.TRANS_SINE)
 		tw_b.tween_property(self, "_base_cam_rot", Vector3(0.02, 0.0, 0.0), 1.0).set_trans(Tween.TRANS_SINE)
@@ -223,7 +223,7 @@ func _start_sequence() -> void:
 
 	# === ESCENA 3: El personaje duda, pero finalmente acepta ===
 	seq.tween_callback(func() -> void:
-		_set_subtitle("Tú (pensando): «Algo en su mirada me incomoda... pero es mi jefe, siempre ha sido bueno conmigo.»")
+		_set_subtitle("Tú (pensando): «Algo en su mirada me incomoda... pero es Ronald, siempre ha sido bueno conmigo.»")
 		var tw_look: Tween = create_tween()
 		tw_look.tween_property(self, "_base_cam_rot", Vector3(-0.24, 0.16, 0.0), 1.2).set_trans(Tween.TRANS_SINE)
 		tw_look.tween_interval(1.2)
@@ -231,7 +231,7 @@ func _start_sequence() -> void:
 	)
 	seq.tween_interval(3.2)
 	seq.tween_callback(func() -> void:
-		_set_subtitle("Tú: «Está bien, jefe... ahí estaré.»   —   El Jefe: «Excelente. Te estaremos esperando.»")
+		_set_subtitle("Tú: «Está bien, Ronald... ahí estaré.»   —   Ronald: «Excelente. Te estaremos esperando.»")
 	)
 	seq.tween_interval(2.8)
 
@@ -241,7 +241,7 @@ func _start_sequence() -> void:
 	)
 	seq.tween_property(_fade_rect, "color:a", 1.0, 0.8)
 	seq.tween_callback(func() -> void:
-		_show_title_card("HORAS MÁS TARDE  —  CASA DEL JEFE")
+		_show_title_card("HORAS MÁS TARDE  —  CASA DE RONALD")
 		_activate_stage(1)
 		_base_cam_pos = Vector3(0.0, 1.38, 1.35)
 		_base_cam_rot = Vector3(-0.07, 0.0, 0.0)
@@ -270,7 +270,7 @@ func _start_sequence() -> void:
 
 	# === ESCENA 5: Pasa un tiempo y tomamos nuestra bebida ===
 	seq.tween_callback(func() -> void:
-		_set_subtitle("El Jefe: «Brindemos. Bebe... es un vino especial que guardé solo para ti.»")
+		_set_subtitle("Ronald: «Brindemos. Bebe... es un vino especial que guardé solo para ti.»")
 		_animate_player_drink()
 	)
 	seq.tween_interval(3.5)
@@ -287,7 +287,7 @@ func _start_sequence() -> void:
 	)
 	seq.tween_property(self, "_drug_intensity", 0.78, 2.6).set_trans(Tween.TRANS_SINE)
 	seq.tween_callback(func() -> void:
-		_set_subtitle("El Jefe: «Tranquilo... ya casi duermes. Llévenlo abajo.»")
+		_set_subtitle("Ronald: «Tranquilo... ya casi duermes. Llévenlo abajo.»")
 	)
 	seq.tween_property(self, "_eyelid_close", 0.72, 0.5)
 	seq.tween_property(self, "_eyelid_close", 0.25, 0.4)
@@ -781,7 +781,7 @@ func _set_subtitle(text_line: String) -> void:
 		_subtitle_label.visible = not text_line.is_empty()
 	if not text_line.is_empty():
 		var pitch: float = 1.0
-		if text_line.begins_with("El Jefe"):
+		if text_line.begins_with("Ronald"):
 			pitch = 0.76
 		elif text_line.begins_with("Madre") or text_line.begins_with("Hija"):
 			pitch = 1.22

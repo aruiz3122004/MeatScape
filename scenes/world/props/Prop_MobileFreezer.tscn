@@ -1,14 +1,15 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/MobileFreezer.gd" id="1_freezer"]
 [ext_resource type="Material" path="res://assets/materials/mat_porcelain_dirty.tres" id="2_body"]
 [ext_resource type="Material" path="res://assets/materials/mat_metal_rusted.tres" id="3_metal"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/Prop_Corpse.tscn" id="4_corpse"]
 [ext_resource type="Material" path="res://assets/materials/mat_corpse_frozen.tres" id="5_frozen"]
-[ext_resource type="Texture2D" path="res://assets/textures/face_victim4.png" id="6_face"]
 [ext_resource type="Material" path="res://assets/materials/mat_blood_decal.tres" id="7_blood"]
 [ext_resource type="Material" path="res://assets/materials/mat_corpse_shirt_dark.tres" id="8_shirt"]
 [ext_resource type="Material" path="res://assets/materials/mat_corpse_denim.tres" id="9_denim"]
+[ext_resource type="Script" path="res://scripts/world/Interactable.gd" id="10_interact"]
+[ext_resource type="Texture2D" path="res://assets/textures/nota_periodico_arthur_cox.png" id="11_newspaper"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tub"]
 albedo_color = Color(0.78, 0.8, 0.8, 1)
@@ -65,6 +66,26 @@ size = Vector3(1.86, 0.02, 0.94)
 
 [sub_resource type="BoxMesh" id="BoxMesh_latch"]
 size = Vector3(0.36, 0.05, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_paper_base"]
+albedo_color = Color(0.84, 0.79, 0.68, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_paper_base"]
+material = SubResource("StandardMaterial3D_paper_base")
+size = Vector3(0.36, 0.004, 0.50)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_newspaper"]
+albedo_texture = ExtResource("11_newspaper")
+roughness = 0.88
+
+[sub_resource type="QuadMesh" id="QuadMesh_newspaper"]
+material = SubResource("StandardMaterial3D_newspaper")
+size = Vector2(0.355, 0.495)
+orientation = 1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_newspaper"]
+size = Vector3(0.42, 0.08, 0.56)
 
 [node name="Prop_MobileFreezer" type="StaticBody3D"]
 script = ExtResource("1_freezer")
@@ -133,7 +154,6 @@ pants_material = ExtResource("9_denim")
 skin_material = ExtResource("5_frozen")
 wrapped = true
 body_scale = 0.80
-face_texture = ExtResource("6_face")
 sway_enabled = false
 pose = "lying"
 
@@ -153,3 +173,28 @@ mesh = SubResource("BoxMesh_gasket")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.98)
 material_override = ExtResource("3_metal")
 mesh = SubResource("BoxMesh_latch")
+
+[node name="NewspaperNote" type="StaticBody3D" parent="LidPivot"]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, 0.36, 0.084, 0.48)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("10_interact")
+prompt_text = "[ESPACIO] Leer recorte de periódico"
+interaction_type = "image_note"
+note_title = "Periódico: Desaparición de Arthur Cox"
+note_content = "TITULAR: ARTHUR COX fue declarado desaparecido el jueves 5 de octubre.
+
+Al pie de la página, escrito con sangre: «Esto es por papá  -James»"
+image_path = "res://assets/textures/nota_periodico_arthur_cox.png"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LidPivot/NewspaperNote"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+shape = SubResource("BoxShape3D_newspaper")
+
+[node name="PaperBase" type="MeshInstance3D" parent="LidPivot/NewspaperNote"]
+mesh = SubResource("BoxMesh_paper_base")
+
+[node name="PaperPrint" type="MeshInstance3D" parent="LidPivot/NewspaperNote"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0025, 0)
+mesh = SubResource("QuadMesh_newspaper")
+cast_shadow = 0

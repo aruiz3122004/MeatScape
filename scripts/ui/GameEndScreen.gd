@@ -4,7 +4,7 @@ extends CanvasLayer
 ## and Victory panel when the player escapes through the Front Door.
 
 const ROLE_FLAVOR: Dictionary = {
-	"Padre": "El Jefe te encontró antes de que pudieras salir de su casa.",
+	"Padre": "Ronald te encontró antes de que pudieras salir de su casa.",
 	"Madre": "Madre te acorraló entre las paredes de la carnicería.",
 	"Hijo": "Hijo te atrapó mientras registrabas los pasillos.",
 	"Hija": "Hija te descubrió antes de que llegaras a la puerta.",
@@ -145,6 +145,23 @@ func _build_ui() -> void:
 	_menu_button.pressed.connect(_on_menu_pressed)
 	vbox.add_child(_menu_button)
 
+	var quit_button: Button = Button.new()
+	quit_button.name = "QuitButton"
+	quit_button.text = "SALIR"
+	quit_button.custom_minimum_size = Vector2(260.0, 40.0)
+	quit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	quit_button.add_theme_font_override("font", macabre_font)
+	quit_button.add_theme_font_size_override("font_size", 14)
+	quit_button.add_theme_color_override("font_color", Color(0.76, 0.78, 0.82, 1.0))
+	quit_button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
+	quit_button.add_theme_stylebox_override("normal", _make_button_style(Color(0.04, 0.042, 0.05, 0.92), Color(0.24, 0.26, 0.3, 0.85)))
+	quit_button.add_theme_stylebox_override("hover", _make_button_style(Color(0.1, 0.04, 0.045, 0.96), Color(0.58, 0.12, 0.12, 0.95)))
+	quit_button.add_theme_stylebox_override("pressed", _make_button_style(Color(0.03, 0.032, 0.038, 0.98), Color(0.4, 0.1, 0.1, 0.95)))
+	quit_button.pressed.connect(func() -> void:
+		get_tree().quit()
+	)
+	vbox.add_child(quit_button)
+
 	_flash = ColorRect.new()
 	_flash.name = "JumpscareFlash"
 	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -257,9 +274,9 @@ func _play_victory() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var elapsed: float = fposmod(GameManager.minutes_in_day - 1320.0, 1440.0)
 	var elapsed_minutes: int = int(elapsed)
-	_title_label.text = "¡ESCAPASTE!"
+	_title_label.text = "Continuará..."
 	_title_label.add_theme_color_override("font_color", Color(0.88, 0.16, 0.14, 1.0))
-	_subtitle_label.text = "Cruzaste la Puerta Principal y dejaste atrás la carnicería."
+	_subtitle_label.text = "La historia de la familia y el libro aún no ha terminado..."
 	_detail_label.visible = false
 	_stats_label.visible = false
 	_action_button.text = "VOLVER A JUGAR"

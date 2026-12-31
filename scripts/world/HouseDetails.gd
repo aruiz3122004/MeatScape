@@ -132,6 +132,8 @@ func _ready() -> void:
 	_spawn_crate(Vector3(1.5, 7.2, 4.5), Vector3(1.2, 1.0, 1.2))
 	_spawn_crate(Vector3(1.5, 8.2, 4.5), Vector3(0.85, 0.78, 0.85))
 	_spawn_crate(Vector3(-2.5, 7.2, -4.8), Vector3(1.1, 0.9, 1.1))
+	_spawn_attic_paintings()
+	_spawn_attic_drose_note()
 
 	# Patio doghouse, barrels, pallet & wheeled mobile freezer (4th WANTED victim)
 	_spawn(PATIO_SCENE, Vector3(14.5, 0.0, 2.8), Vector3(0.0, 180.0, 0.0))
@@ -141,7 +143,7 @@ func _ready() -> void:
 	_spawn_lore_note(
 		"dinner_invite",
 		"Invitación a Cenar",
-		"\"Ven a cenar esta noche a casa. Tengo un vino especial guardado para mi mejor empleado.\" — El Jefe.",
+		"\"Ven a cenar esta noche a casa. Tengo un vino especial guardado para mi mejor empleado.\" — Ronald.",
 		Vector3(-6.0, 0.85, -3.7),
 		"[ESPACIO] Leer invitación a cenar"
 	)
@@ -453,6 +455,123 @@ func _spawn_desk(pos: Vector3, rot_deg: Vector3) -> void:
 		ped.position = Vector3(x_side, -0.04, 0.0)
 		body.add_child(ped)
 	add_child(body)
+
+func _spawn_attic_paintings() -> void:
+	# Painting 1: Caelum's crystal eye on the right wall (AtticEastWall interior face at x = 9.95)
+	var p1: Node3D = Node3D.new()
+	p1.name = "AtticPaintingCaelum"
+	p1.position = Vector3(9.92, 8.85, 2.35)
+	p1.rotation_degrees = Vector3(0.0, -90.0, 0.0)
+	var frame1: MeshInstance3D = MeshInstance3D.new()
+	var fm1: BoxMesh = BoxMesh.new()
+	fm1.size = Vector3(1.68, 1.02, 0.06)
+	frame1.mesh = fm1
+	frame1.material_override = WOOD_MAT
+	p1.add_child(frame1)
+	var canvas1: MeshInstance3D = MeshInstance3D.new()
+	var qm1: QuadMesh = QuadMesh.new()
+	qm1.size = Vector2(1.52, 0.86)
+	canvas1.mesh = qm1
+	var mat1: StandardMaterial3D = StandardMaterial3D.new()
+	var tex1: Texture2D = load("res://personajes/caelum_ojo_cristal.png") as Texture2D
+	if tex1 != null:
+		mat1.albedo_texture = tex1
+	mat1.roughness = 0.72
+	mat1.uv1_triplanar = false
+	canvas1.material_override = mat1
+	canvas1.position = Vector3(0.0, 0.0, 0.032)
+	p1.add_child(canvas1)
+	add_child(p1)
+
+	# Painting 2: Pure black canvas beside it with Drose's glowing crimson eyes centered
+	var p2: Node3D = Node3D.new()
+	p2.name = "AtticPaintingDrose"
+	p2.position = Vector3(9.92, 8.85, 4.25)
+	p2.rotation_degrees = Vector3(0.0, -90.0, 0.0)
+	var frame2: MeshInstance3D = MeshInstance3D.new()
+	var fm2: BoxMesh = BoxMesh.new()
+	fm2.size = Vector3(1.48, 1.02, 0.06)
+	frame2.mesh = fm2
+	frame2.material_override = WOOD_MAT
+	p2.add_child(frame2)
+	var canvas2: MeshInstance3D = MeshInstance3D.new()
+	var bm2: BoxMesh = BoxMesh.new()
+	bm2.size = Vector3(1.32, 0.86, 0.015)
+	canvas2.mesh = bm2
+	var black_mat: StandardMaterial3D = StandardMaterial3D.new()
+	black_mat.albedo_color = Color(0.01, 0.01, 0.014, 1.0)
+	black_mat.roughness = 0.96
+	canvas2.material_override = black_mat
+	canvas2.position = Vector3(0.0, 0.0, 0.028)
+	p2.add_child(canvas2)
+
+	var eye_mat: StandardMaterial3D = StandardMaterial3D.new()
+	eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	eye_mat.albedo_color = Color(1.0, 0.07, 0.04, 1.0)
+	eye_mat.emission_enabled = true
+	eye_mat.emission = Color(1.0, 0.06, 0.04, 1.0)
+	eye_mat.emission_energy_multiplier = 4.2
+
+	var halo_mat: StandardMaterial3D = StandardMaterial3D.new()
+	halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	halo_mat.albedo_color = Color(0.85, 0.04, 0.02, 0.38)
+	halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	for side: float in [-1.0, 1.0]:
+		var halo: MeshInstance3D = MeshInstance3D.new()
+		var hs: SphereMesh = SphereMesh.new()
+		hs.radius = 0.085
+		hs.height = 0.17
+		halo.mesh = hs
+		halo.material_override = halo_mat
+		halo.position = Vector3(side * 0.16, 0.0, 0.036)
+		halo.scale = Vector3(1.35, 0.82, 0.18)
+		p2.add_child(halo)
+
+		var eye: MeshInstance3D = MeshInstance3D.new()
+		var es: SphereMesh = SphereMesh.new()
+		es.radius = 0.052
+		es.height = 0.104
+		eye.mesh = es
+		eye.material_override = eye_mat
+		eye.position = Vector3(side * 0.16, 0.0, 0.038)
+		eye.scale = Vector3(1.25, 0.72, 0.25)
+		p2.add_child(eye)
+	add_child(p2)
+
+func _spawn_attic_drose_note() -> void:
+	var note_node: Interactable = Interactable.new()
+	note_node.name = "AtticDroseNote"
+	note_node.position = Vector3(1.2, 7.206, 0.8)
+	note_node.rotation_degrees = Vector3(0.0, -18.0, 0.0)
+	note_node.interaction_type = "image_note"
+	note_node.prompt_text = "[ESPACIO] Examinar nota de Drosé"
+	note_node.note_id = "drose_receptionist_note"
+	note_node.note_title = "Nota de Drosé"
+	note_node.note_body = "Un boceto manchado de sangre encontrado en el piso del ático: una entidad negra de ojos rojos titulada 'DROSÉ'."
+	note_node.image_path = "res://personajes/nota_recepcionista_drose.png"
+
+	var col: CollisionShape3D = CollisionShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(0.55, 0.20, 0.65)
+	col.shape = box
+	note_node.add_child(col)
+
+	var sheet: MeshInstance3D = MeshInstance3D.new()
+	var qm: QuadMesh = QuadMesh.new()
+	qm.orientation = PlaneMesh.FACE_Y
+	qm.size = Vector2(0.42, 0.56)
+	sheet.mesh = qm
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	var tex: Texture2D = load("res://personajes/nota_recepcionista_drose.png") as Texture2D
+	if tex != null:
+		mat.albedo_texture = tex
+	mat.roughness = 0.85
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	sheet.material_override = mat
+	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	note_node.add_child(sheet)
+	add_child(note_node)
 
 func _spawn_lore_note(note_id: String, title: String, body: String, pos: Vector3, prompt: String) -> void:
 	var body_node: Interactable = Interactable.new()

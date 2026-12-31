@@ -159,12 +159,12 @@ func _start_sequence() -> void:
 		_camera.fov = 56.0
 		_camera.position = Vector3(0.42, 1.48, 1.95)
 		_camera.look_at(Vector3(0.0, 1.0, -0.45), Vector3.UP)
-		_set_subtitle("El Jefe: «Me ha estado yendo muy mal, no he podido vender nada estos últimos meses... estoy atrasado con los estudios de mis hijos...»", 0.80)
+		_set_subtitle("Ronald: «Me ha estado yendo muy mal, no he podido vender nada estos últimos meses... estoy atrasado con los estudios de mis hijos...»", 0.80)
 	)
 	seq.tween_property(_fade_rect, "color:a", 0.0, 0.85)
 	seq.tween_interval(4.4)
 	seq.tween_callback(func() -> void:
-		_set_subtitle("El Jefe: «No tengo otra solución, necesito tu ayuda, ¡oh! Drosé.»", 0.78)
+		_set_subtitle("Ronald: «No tengo otra solución, necesito tu ayuda, ¡oh! Drosé.»", 0.78)
 		_play_sfx(_sfx_rumble, -3.5)
 	)
 	seq.tween_interval(3.4)
@@ -227,32 +227,71 @@ func _launch_drose_into_member(idx: int) -> void:
 	specter.position = origin
 	var core_mat: StandardMaterial3D = StandardMaterial3D.new()
 	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	core_mat.albedo_color = Color(0.01, 0.01, 0.015, 0.95)
+	core_mat.albedo_color = Color(0.008, 0.008, 0.012, 0.98)
 	var wisp_mat: StandardMaterial3D = StandardMaterial3D.new()
 	wisp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	wisp_mat.albedo_color = Color(0.02, 0.015, 0.025, 0.65)
+	wisp_mat.albedo_color = Color(0.02, 0.012, 0.022, 0.68)
 	wisp_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_add_sphere(specter, 0.16, core_mat, Vector3.ZERO)
-	_add_sphere(specter, 0.11, wisp_mat, Vector3(0.0, 0.16, 0.0))
-	_add_sphere(specter, 0.09, wisp_mat, Vector3(0.0, -0.14, 0.0))
+	_add_sphere(specter, 0.18, core_mat, Vector3.ZERO)
+	_add_sphere(specter, 0.13, wisp_mat, Vector3(0.0, 0.19, 0.0))
+	_add_sphere(specter, 0.11, wisp_mat, Vector3(0.0, -0.17, 0.0))
+	for side: float in [-1.0, 1.0]:
+		var td: MeshInstance3D = MeshInstance3D.new()
+		var cm: CylinderMesh = CylinderMesh.new()
+		cm.top_radius = 0.012
+		cm.bottom_radius = 0.065
+		cm.height = 0.52
+		cm.radial_segments = 6
+		td.mesh = cm
+		td.material_override = wisp_mat
+		td.position = Vector3(side * 0.16, 0.0, 0.05)
+		td.rotation_degrees = Vector3(18.0, 0.0, side * 26.0)
+		specter.add_child(td)
+	var trail: CPUParticles3D = CPUParticles3D.new()
+	trail.amount = 18
+	trail.lifetime = 0.55
+	trail.local_coords = false
+	var tmesh: SphereMesh = SphereMesh.new()
+	tmesh.radius = 0.09
+	tmesh.height = 0.18
+	tmesh.radial_segments = 6
+	tmesh.rings = 3
+	tmesh.material = wisp_mat
+	trail.mesh = tmesh
+	trail.direction = Vector3(0.0, 1.0, 0.0)
+	trail.spread = 45.0
+	trail.gravity = Vector3(0.0, 0.35, 0.0)
+	trail.initial_velocity_min = 0.15
+	trail.initial_velocity_max = 0.45
+	specter.add_child(trail)
 	_stage_flashback.add_child(specter)
+	trail.emitting = true
 
-	var mid: Vector3 = (origin + dest) * 0.5 + Vector3(0.0, 0.55, 0.0)
+	var mid: Vector3 = (origin + dest) * 0.5 + Vector3(0.0, 0.62, 0.0)
 	var tw: Tween = create_tween()
-	tw.tween_property(specter, "position", mid, 0.30).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.tween_property(specter, "position", dest, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(specter, "scale", Vector3(0.28, 1.55, 0.28), 0.35)
+	tw.tween_property(specter, "position", mid, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(specter, "rotation_degrees:z", 180.0, 0.28)
+	tw.tween_property(specter, "position", dest, 0.32).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(specter, "scale", Vector3(0.24, 1.75, 0.24), 0.32)
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(specter):
 			specter.queue_free()
-		_play_sfx(_sfx_rumble, -2.5)
-		_spawn_smoke_burst(_stage_flashback, dest, 14)
+		_pulse_crimson()
+		_play_sfx(_sfx_rumble, -1.5)
+		_spawn_smoke_burst(_stage_flashback, dest, 22)
 		_ignite_member_eyes(idx)
+		if _camera != null and is_instance_valid(_camera):
+			var base_cam: Vector3 = _camera.position
+			var tw_cam: Tween = create_tween()
+			tw_cam.tween_property(_camera, "position", base_cam + Vector3(0.06, -0.04, -0.10), 0.06)
+			tw_cam.tween_property(_camera, "position", base_cam + Vector3(-0.05, 0.03, 0.0), 0.07)
+			tw_cam.tween_property(_camera, "position", base_cam, 0.14).set_trans(Tween.TRANS_SINE)
 		if idx < _family_rigs.size() and is_instance_valid(_family_rigs[idx]):
 			var rig: Node3D = _family_rigs[idx]
 			var tw_r: Tween = create_tween()
-			tw_r.tween_property(rig, "rotation_degrees:x", -22.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-			tw_r.tween_property(rig, "rotation_degrees:x", 0.0, 0.28).set_trans(Tween.TRANS_SINE)
+			tw_r.tween_property(rig, "rotation_degrees", Vector3(-28.0, 8.0, 9.0), 0.11).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			tw_r.tween_property(rig, "rotation_degrees", Vector3(12.0, -6.0, -7.0), 0.12)
+			tw_r.tween_property(rig, "rotation_degrees", Vector3.ZERO, 0.26).set_trans(Tween.TRANS_SINE)
 	)
 
 func _animate_drose_enter_urn() -> void:

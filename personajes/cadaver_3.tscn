@@ -1,0 +1,245 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_corpse_denim.tres" id="1_u5js2"]
+[ext_resource type="Material" path="res://assets/materials/mat_corpse_shirt.tres" id="2_j6vjn"]
+[ext_resource type="Material" path="res://assets/materials/mat_corpse_skin.tres" id="3_papto"]
+[ext_resource type="Material" path="res://assets/materials/mat_corpse_hair.tres" id="4_ucqnw"]
+[ext_resource type="Material" path="res://assets/materials/mat_plastic_wrap.tres" id="5_slxb0"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_p3dvu"]
+size = Vector3(0.1, 0.07, 0.26)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_rv153"]
+radius = 0.052
+height = 0.506554
+radial_segments = 10
+rings = 3
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_rc44i"]
+radius = 0.072
+height = 0.586408
+radial_segments = 10
+rings = 3
+
+[sub_resource type="BoxMesh" id="BoxMesh_ke230"]
+size = Vector3(0.1, 0.07, 0.26)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_sbtse"]
+radius = 0.052
+height = 0.506554
+radial_segments = 10
+rings = 3
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_4pt6s"]
+radius = 0.072
+height = 0.586408
+radial_segments = 10
+rings = 3
+
+[sub_resource type="SphereMesh" id="SphereMesh_xmoae"]
+radius = 0.15
+height = 0.3
+radial_segments = 14
+rings = 8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_wbbde"]
+radius = 0.155
+height = 0.64
+radial_segments = 12
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_v8jrv"]
+radius = 0.045
+height = 0.19
+radial_segments = 10
+rings = 3
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_jlo4y"]
+radius = 0.045
+height = 0.372843
+radial_segments = 10
+rings = 3
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_3oet0"]
+radius = 0.034
+height = 0.319992
+radial_segments = 10
+rings = 3
+
+[sub_resource type="BoxMesh" id="BoxMesh_2eq5d"]
+size = Vector3(0.07, 0.15, 0.035)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_tt6s3"]
+radius = 0.045
+height = 0.372843
+radial_segments = 10
+rings = 3
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_2jdji"]
+radius = 0.034
+height = 0.319992
+radial_segments = 10
+rings = 3
+
+[sub_resource type="BoxMesh" id="BoxMesh_7pagn"]
+size = Vector3(0.07, 0.15, 0.035)
+
+[sub_resource type="SphereMesh" id="SphereMesh_oglp5"]
+radius = 0.11
+height = 0.22
+radial_segments = 14
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_snw30"]
+radius = 0.116
+height = 0.232
+radial_segments = 14
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eipes"]
+albedo_color = Color(0.05, 0.03, 0.03, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_evh56"]
+radius = 0.02
+height = 0.04
+radial_segments = 14
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_clt1y"]
+radius = 0.02
+height = 0.04
+radial_segments = 14
+rings = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_30sy4"]
+size = Vector3(0.026, 0.045, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rvpdd"]
+size = Vector3(0.05, 0.009, 0.012)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_54ie1"]
+radius = 0.2
+height = 1.46
+radial_segments = 12
+rings = 4
+
+[node name="Cadaver3" type="Node3D"]
+
+[node name="SwayPivot" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+
+[node name="Body" type="Node3D" parent="SwayPivot"]
+transform = Transform3D(-1.03, 0, -9.00455e-08, 0, 1.03, 0, 9.00455e-08, 0, -1.03, 0, 0, 0)
+
+[node name="@MeshInstance3D@123" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, 0.045, 0.045)
+material_override = ExtResource("1_u5js2")
+mesh = SubResource("BoxMesh_p3dvu")
+
+[node name="@MeshInstance3D@124" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(0.999923, -0.0124207, 0.00069644, 0.0124207, 0.993655, -0.111786, 0.00069644, 0.111786, 0.993732, -0.0875, 0.29, 0.0225)
+material_override = ExtResource("1_u5js2")
+mesh = SubResource("CapsuleMesh_rv153")
+
+[node name="@MeshInstance3D@125" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(0.999744, -0.0226036, -0.00115271, 0.0226036, 0.994557, 0.101716, -0.00115271, -0.101716, 0.994813, -0.095, 0.71, 0.0225)
+material_override = ExtResource("1_u5js2")
+mesh = SubResource("CapsuleMesh_rc44i")
+
+[node name="@MeshInstance3D@126" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, 0.045, 0.045)
+material_override = ExtResource("1_u5js2")
+mesh = SubResource("BoxMesh_ke230")
+
+[node name="@MeshInstance3D@127" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(0.999923, 0.0124207, -0.00069644, -0.0124207, 0.993655, -0.111786, -0.00069644, 0.111786, 0.993732, 0.0875, 0.29, 0.0225)
+material_override = ExtResource("1_u5js2")
+mesh = SubResource("CapsuleMesh_sbtse")
+
+[node name="@MeshInstance3D@128" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(0.999744, 0.0226036, 0.00115271, -0.0226036, 0.994557, 0.101716, 0.00115271, -0.101716, 0.994813, 0.095, 0.71, 0.0225)
+material_override = ExtResource("1_u5js2")
+mesh = SubResource("CapsuleMesh_4pt6s")
+
+[node name="@MeshInstance3D@129" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(1.25, 0, 0, 0, 0.8, 0, 0, 0, 0.85, 0, 0.97, 0)
+material_override = ExtResource("1_u5js2")
+mesh = SubResource("SphereMesh_xmoae")
+
+[node name="@MeshInstance3D@130" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.62, 0, 1.29, 0)
+material_override = ExtResource("2_j6vjn")
+mesh = SubResource("CapsuleMesh_wbbde")
+
+[node name="@MeshInstance3D@131" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.61, 0)
+material_override = ExtResource("3_papto")
+mesh = SubResource("CapsuleMesh_v8jrv")
+
+[node name="@MeshInstance3D@132" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(-0.989949, -0.141422, 0, 0.141422, -0.989949, 0, 0, 0, 1, -0.21, 1.36, 0)
+material_override = ExtResource("2_j6vjn")
+mesh = SubResource("CapsuleMesh_jlo4y")
+
+[node name="@MeshInstance3D@133" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(0.800791, -0.0396837, 0.597628, 0.0396837, -0.992095, -0.119051, 0.597628, 0.119051, -0.792886, -0.235, 1.095, 0.015)
+material_override = ExtResource("3_papto")
+mesh = SubResource("CapsuleMesh_3oet0")
+
+[node name="@MeshInstance3D@134" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.245, 0.9, 0.03)
+material_override = ExtResource("3_papto")
+mesh = SubResource("BoxMesh_2eq5d")
+
+[node name="@MeshInstance3D@135" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(-0.989949, 0.141422, 0, -0.141422, -0.989949, 0, 0, 0, 1, 0.21, 1.36, 0)
+material_override = ExtResource("2_j6vjn")
+mesh = SubResource("CapsuleMesh_tt6s3")
+
+[node name="@MeshInstance3D@136" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(0.800791, 0.0396837, -0.597628, -0.0396837, -0.992095, -0.119051, -0.597628, 0.119051, -0.792886, 0.235, 1.095, 0.015)
+material_override = ExtResource("3_papto")
+mesh = SubResource("CapsuleMesh_2jdji")
+
+[node name="@MeshInstance3D@137" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.245, 0.9, 0.03)
+material_override = ExtResource("3_papto")
+mesh = SubResource("BoxMesh_7pagn")
+
+[node name="Head" type="Node3D" parent="SwayPivot/Body"]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 0, 1.73, 0)
+
+[node name="Skull" type="MeshInstance3D" parent="SwayPivot/Body/Head"]
+transform = Transform3D(0.92, 0, 0, 0, 1.12, 0, 0, 0, 1, 0, 0, 0)
+material_override = ExtResource("3_papto")
+mesh = SubResource("SphereMesh_oglp5")
+
+[node name="@MeshInstance3D@139" type="MeshInstance3D" parent="SwayPivot/Body/Head"]
+transform = Transform3D(0.92, 0, 0, 0, 1, 0, 0, 0, 0.95, 0, 0.028, -0.026)
+material_override = ExtResource("4_ucqnw")
+mesh = SubResource("SphereMesh_snw30")
+
+[node name="EyeSocket" type="MeshInstance3D" parent="SwayPivot/Body/Head"]
+transform = Transform3D(1.3, 0, 0, 0, 0.9, 0, 0, 0, 0.5, -0.04, 0.025, 0.099)
+material_override = SubResource("StandardMaterial3D_eipes")
+mesh = SubResource("SphereMesh_evh56")
+
+[node name="EyeSocket2" type="MeshInstance3D" parent="SwayPivot/Body/Head"]
+transform = Transform3D(1.3, 0, 0, 0, 0.9, 0, 0, 0, 0.5, 0.04, 0.025, 0.099)
+material_override = SubResource("StandardMaterial3D_eipes")
+mesh = SubResource("SphereMesh_clt1y")
+
+[node name="@MeshInstance3D@142" type="MeshInstance3D" parent="SwayPivot/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.012, 0.106)
+material_override = ExtResource("3_papto")
+mesh = SubResource("BoxMesh_30sy4")
+
+[node name="@MeshInstance3D@143" type="MeshInstance3D" parent="SwayPivot/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.058, 0.098)
+material_override = SubResource("StandardMaterial3D_eipes")
+mesh = SubResource("BoxMesh_rvpdd")
+
+[node name="@MeshInstance3D@144" type="MeshInstance3D" parent="SwayPivot/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.72, 0, 0.8, 0)
+material_override = ExtResource("5_slxb0")
+mesh = SubResource("CapsuleMesh_54ie1")

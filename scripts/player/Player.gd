@@ -66,12 +66,29 @@ var _weapon_mesh_root: Node3D = null
 var _equipped_weapon_kind: String = ""
 var _attack_cooldown: float = 0.0
 var _attack_anim_time: float = -1.0
+var _attack_anim_dur: float = 0.36
 var _attack_hit_applied: bool = false
+var _weapon_hitstop: float = 0.0
+var _attack_cam_kick_pitch: float = 0.0
+var _attack_cam_kick_roll: float = 0.0
+var _attack_cam_kick_z: float = 0.0
+var _crosshair_hit_timer: float = 0.0
+var _hit_confirm_flash: ColorRect = null
 var _weapon_base_pos: Vector3 = Vector3(0.32, -0.26, -0.48)
 var _weapon_base_rot: Vector3 = Vector3(-12.0, -18.0, 8.0)
 var _attack_audio: AudioStreamPlayer = null
 var _slash_stream: AudioStreamWAV = null
-var _hit_stream: AudioStreamWAV = null
+var _shovel_swing_stream: AudioStreamWAV = null
+var _hit_flesh_stream: AudioStreamWAV = null
+var _hit_blunt_stream: AudioStreamWAV = null
+var _hit_wall_stream: AudioStreamWAV = null
+var _hit_drose_stream: AudioStreamWAV = null
+const BLOOD_DECAL_MAT: Material = preload("res://assets/materials/mat_blood_decal.tres")
+
+# Image note viewer overlay (e.g. Attic Drosé sketch)
+var _image_note_overlay: PanelContainer = null
+var _image_note_title: Label = null
+var _image_note_rect: TextureRect = null
 
 # Father CCTV PiP mini-monitor widget
 var _father_pip_panel: PanelContainer = null
@@ -341,12 +358,74 @@ func _setup_notepad_overlays() -> void:
 		notes_text = notes_overlay.get_node_or_null("VBox/NotesScroll/NotesText") as RichTextLabel
 	notes_overlay.visible = false
 
+	# Image note overlay (full illustration preview)
+	_image_note_overlay = PanelContainer.new()
+	_image_note_overlay.name = "ImageNoteOverlay"
+	_image_note_overlay.set_anchors_preset(Control.PRESET_CENTER)
+	_image_note_overlay.offset_left = -260.0
+	_image_note_overlay.offset_right = 260.0
+	_image_note_overlay.offset_top = -310.0
+	_image_note_overlay.offset_bottom = 310.0
+	_image_note_overlay.add_theme_stylebox_override("panel", panel_style)
+	var img_vbox: VBoxContainer = VBoxContainer.new()
+	img_vbox.add_theme_constant_override("separation", 10)
+	_image_note_title = Label.new()
+	_image_note_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_image_note_title.add_theme_color_override("font_color", Color(0.9, 0.91, 0.93, 1.0))
+	_image_note_title.add_theme_font_size_override("font_size", 18)
+	_image_note_rect = TextureRect.new()
+	_image_note_rect.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_image_note_rect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_image_note_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_image_note_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var img_footer: Label = Label.new()
+	img_footer.text = "[ESPACIO] / [ESC]  CERRAR"
+	img_footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	img_footer.add_theme_color_override("font_color", Color(0.46, 0.49, 0.54, 1.0))
+	img_footer.add_theme_font_size_override("font_size", 12)
+	img_vbox.add_child(_image_note_title)
+	img_vbox.add_child(_image_note_rect)
+	img_vbox.add_child(img_footer)
+	_image_note_overlay.add_child(img_vbox)
+	_image_note_overlay.visible = false
+	hud.add_child(_image_note_overlay)
+
+	# Subtle crimson hit-confirmation flash
+	_hit_confirm_flash = ColorRect.new()
+	_hit_confirm_flash.name = "HitConfirmFlash"
+	_hit_confirm_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hit_confirm_flash.color = Color(0.55, 0.03, 0.02, 0.0)
+	_hit_confirm_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(_hit_confirm_flash)
+
+func show_image_note(tex_path: String, title: String) -> void:
+	if _image_note_overlay == null or _image_note_rect == null:
+		return
+	var tex: Texture2D = load(tex_path) as Texture2D
+	if tex != null:
+		_image_note_rect.texture = tex
+	if _image_note_title != null:
+		_image_note_title.text = title.to_upper()
+	_image_note_overlay.visible = true
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
 func _unhandled_input(event: InputEvent) -> void:
 	var state: GameManager.GameState = GameManager.current_state
 	if state == GameManager.GameState.VIEWING_CAMERAS or state == GameManager.GameState.CUTSCENE or state == GameManager.GameState.CAUGHT or state == GameManager.GameState.ESCAPED:
 		return
 
 	if _hiding_transition:
+		return
+
+	if _image_note_overlay != null and _image_note_overlay.visible:
+		if event.is_action_pressed("exit_ui") or event.is_action_pressed("interact"):
+			_image_note_overlay.visible = false
+			if DisplayServer.get_name() != "headless":
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			var vp_in: Viewport = get_viewport()
+			if vp_in != null:
+				vp_in.set_input_as_handled()
 		return
 
 	if event.is_action_pressed("toggle_inventory"):
@@ -454,7 +533,7 @@ func _physics_process(delta: float) -> void:
 	if GameManager.current_state != GameManager.GameState.HIDING and not _hiding_transition:
 		_update_crouch(delta)
 
-	if GameManager.current_state != GameManager.GameState.PLAYING or _hiding_transition or inventory_overlay.visible or notes_overlay.visible:
+	if GameManager.current_state != GameManager.GameState.PLAYING or _hiding_transition or inventory_overlay.visible or notes_overlay.visible or (_image_note_overlay != null and _image_note_overlay.visible):
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
@@ -872,9 +951,22 @@ func _process(delta: float) -> void:
 		)
 		shake_roll = sin(st * 21.0) * 0.022 * GameManager.house_shake_intensity
 	var cam_basis: Basis = head.global_transform.basis
+	if absf(_attack_cam_kick_pitch) > 0.0001 or absf(_attack_cam_kick_roll) > 0.0001 or absf(_attack_cam_kick_z) > 0.0001:
+		cam_basis = cam_basis.rotated(cam_basis.x, _attack_cam_kick_pitch)
+		cam_basis = cam_basis.rotated(cam_basis.z, _attack_cam_kick_roll)
+		var kick_decay: float = 1.0 - exp(-18.0 * delta)
+		_attack_cam_kick_pitch = lerpf(_attack_cam_kick_pitch, 0.0, kick_decay)
+		_attack_cam_kick_roll = lerpf(_attack_cam_kick_roll, 0.0, kick_decay)
+		_attack_cam_kick_z = lerpf(_attack_cam_kick_z, 0.0, kick_decay)
 	if absf(shake_roll) > 0.0001:
 		cam_basis = cam_basis.rotated(cam_basis.z, shake_roll)
-	camera.global_transform = Transform3D(cam_basis, head_xf.origin + Vector3(0.0, _bob_offset, 0.0) + shake_pos)
+	var kick_offset: Vector3 = cam_basis.z * _attack_cam_kick_z
+	camera.global_transform = Transform3D(cam_basis, head_xf.origin + Vector3(0.0, _bob_offset, 0.0) + shake_pos + kick_offset)
+	if _crosshair_hit_timer > 0.0:
+		_crosshair_hit_timer = maxf(0.0, _crosshair_hit_timer - delta)
+		if crosshair != null:
+			crosshair.color = Color(1.0, 0.16, 0.12, 0.95) if _crosshair_hit_timer > 0.0 else Color(0.85, 0.85, 0.85, 0.55)
+			crosshair.scale = Vector2(1.6, 1.6) if _crosshair_hit_timer > 0.0 else Vector2.ONE
 	_update_weapon_animation(delta)
 	if _father_pip_panel != null and _father_pip_panel.visible and _father_pip_target_cam != null and _father_pip_camera != null:
 		if _father_pip_target_cam.has_method("get_view_transform"):
@@ -1064,25 +1156,82 @@ func _add_vm_box(sz: Vector3, pos: Vector3, mat: Material) -> void:
 func _setup_combat_audio() -> void:
 	_attack_audio = AudioStreamPlayer.new()
 	_attack_audio.name = "CombatAudio"
-	_attack_audio.volume_db = -3.0
+	_attack_audio.volume_db = -2.5
 	add_child(_attack_audio)
-	_slash_stream = _synth_combat_sound(false)
-	_hit_stream = _synth_combat_sound(true)
+	_slash_stream = _synth_combat_sound("slash")
+	_shovel_swing_stream = _synth_combat_sound("shovel_swing")
+	_hit_flesh_stream = _synth_combat_sound("hit_flesh")
+	_hit_blunt_stream = _synth_combat_sound("hit_blunt")
+	_hit_wall_stream = _synth_combat_sound("hit_wall")
+	_hit_drose_stream = _synth_combat_sound("hit_drose")
 
-func _synth_combat_sound(is_hit: bool) -> AudioStreamWAV:
+func _synth_combat_sound(kind: String) -> AudioStreamWAV:
 	var sample_rate: int = 22050
-	var duration: float = 0.16 if is_hit else 0.14
+	var duration: float = 0.18
+	var decay: float = 18.0
+	var base_freq: float = 420.0
+	var tone_amp: float = 0.25
+	var noise_mix: float = 0.6
+	var lp_alpha: float = 0.18
+	match kind:
+		"slash":
+			duration = 0.14
+			decay = 18.0
+			base_freq = 480.0
+			tone_amp = 0.24
+			noise_mix = 0.55
+			lp_alpha = 0.20
+		"shovel_swing":
+			duration = 0.20
+			decay = 12.0
+			base_freq = 165.0
+			tone_amp = 0.36
+			noise_mix = 0.65
+			lp_alpha = 0.12
+		"hit_flesh":
+			duration = 0.18
+			decay = 20.0
+			base_freq = 128.0
+			tone_amp = 0.72
+			noise_mix = 0.68
+			lp_alpha = 0.42
+		"hit_blunt":
+			duration = 0.22
+			decay = 15.0
+			base_freq = 92.0
+			tone_amp = 0.80
+			noise_mix = 0.52
+			lp_alpha = 0.28
+		"hit_wall":
+			duration = 0.13
+			decay = 28.0
+			base_freq = 280.0
+			tone_amp = 0.45
+			noise_mix = 0.72
+			lp_alpha = 0.55
+		"hit_drose":
+			duration = 0.26
+			decay = 10.0
+			base_freq = 190.0
+			tone_amp = 0.62
+			noise_mix = 0.48
+			lp_alpha = 0.16
 	var count: int = int(sample_rate * duration)
 	var data: PackedByteArray = PackedByteArray()
 	data.resize(count * 2)
 	var lp: float = 0.0
 	for i: int in range(count):
 		var t: float = float(i) / float(sample_rate)
-		var env: float = exp(-t * (22.0 if is_hit else 16.0))
+		var env: float = exp(-t * decay)
 		var noise: float = randf() * 2.0 - 1.0
-		lp = lerpf(lp, noise, 0.35 if is_hit else 0.18)
-		var tone: float = sin(TAU * (135.0 if is_hit else 420.0) * t * (1.0 - t * 3.0)) * (0.65 if is_hit else 0.25)
-		var s: float = clampf((tone + lp * 0.6) * env * 0.85, -1.0, 1.0)
+		lp = lerpf(lp, noise, lp_alpha)
+		var pitch_drop: float = 1.0 - t * 3.0
+		var tone: float = sin(TAU * base_freq * t * pitch_drop) * tone_amp
+		if kind == "hit_blunt":
+			tone += sin(TAU * 420.0 * t) * 0.14 * exp(-t * 24.0)
+		elif kind == "hit_drose":
+			tone += sin(TAU * 88.0 * t) * 0.35
+		var s: float = clampf((tone + lp * noise_mix) * env * 0.92, -1.0, 1.0)
 		data.encode_s16(i * 2, int(s * 32767.0))
 	var wav: AudioStreamWAV = AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
@@ -1091,26 +1240,49 @@ func _synth_combat_sound(is_hit: bool) -> AudioStreamWAV:
 	wav.data = data
 	return wav
 
+func _play_combat_sfx(stream: AudioStreamWAV, pitch_min: float = 0.92, pitch_max: float = 1.08, vol_db: float = -2.5) -> void:
+	if _attack_audio == null or stream == null:
+		return
+	_attack_audio.stream = stream
+	_attack_audio.pitch_scale = randf_range(pitch_min, pitch_max)
+	_attack_audio.volume_db = vol_db
+	_attack_audio.play()
+
 func _try_melee_attack() -> void:
 	if _equipped_weapon_kind.is_empty() or _attack_cooldown > 0.0:
 		return
-	_attack_cooldown = 0.52
+	match _equipped_weapon_kind:
+		"knife":
+			_attack_cooldown = 0.44
+			_attack_anim_dur = 0.28
+			_play_combat_sfx(_slash_stream, 1.06, 1.18, -3.5)
+		"machete":
+			_attack_cooldown = 0.56
+			_attack_anim_dur = 0.38
+			_play_combat_sfx(_slash_stream, 0.86, 0.98, -2.5)
+		"shovel":
+			_attack_cooldown = 0.62
+			_attack_anim_dur = 0.44
+			_play_combat_sfx(_shovel_swing_stream, 0.90, 1.04, -2.0)
+		_:
+			_attack_cooldown = 0.52
+			_attack_anim_dur = 0.36
+			_play_combat_sfx(_slash_stream, 0.92, 1.08, -3.0)
 	_attack_anim_time = 0.0
 	_attack_hit_applied = false
-	if _attack_audio != null and _slash_stream != null:
-		_attack_audio.stream = _slash_stream
-		_attack_audio.pitch_scale = randf_range(0.92, 1.08)
-		_attack_audio.play()
 
 func _update_weapon_animation(delta: float) -> void:
 	if _attack_cooldown > 0.0:
 		_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
 	if _weapon_pivot == null or not _weapon_pivot.visible:
 		return
+	if _weapon_hitstop > 0.0:
+		_weapon_hitstop = maxf(0.0, _weapon_hitstop - delta)
+		return
 
 	if _attack_anim_time >= 0.0:
 		_attack_anim_time += delta
-		var dur: float = 0.36
+		var dur: float = _attack_anim_dur
 		var p: float = clampf(_attack_anim_time / dur, 0.0, 1.0)
 		var pos_off: Vector3 = Vector3.ZERO
 		var rot_off: Vector3 = Vector3.ZERO
@@ -1149,6 +1321,9 @@ func _apply_melee_hit() -> void:
 	var reach: float = 3.6 if _equipped_weapon_kind == "shovel" else (3.4 if _equipped_weapon_kind == "machete" else 3.0)
 	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var target_enemy: Node = null
+	var hit_pos: Vector3 = origin + fwd * (reach * 0.65)
+	var hit_normal: Vector3 = -fwd
+	var world_hit: Dictionary = {}
 
 	# 1. Direct center raycast (mask 3 = world layer 1 + enemies layer 2)
 	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(origin, origin + fwd * reach, 3)
@@ -1160,6 +1335,10 @@ func _apply_melee_hit() -> void:
 		var col: Object = hit.get("collider")
 		if col is Node and (col as Node).is_in_group("enemies"):
 			target_enemy = col as Node
+			hit_pos = hit.get("position", hit_pos) as Vector3
+			hit_normal = hit.get("normal", hit_normal) as Vector3
+		else:
+			world_hit = hit
 
 	# 2. Forgiving close-range forward cone check for melee feel
 	if target_enemy == null:
@@ -1184,13 +1363,31 @@ func _apply_melee_hit() -> void:
 			if space_state.intersect_ray(wall_ray).is_empty():
 				best_dist = d
 				target_enemy = enemy_node
+				hit_pos = aim_pt
+				hit_normal = -fwd
 
 	if target_enemy != null and target_enemy.has_method("take_damage"):
-		target_enemy.call("take_damage", 1, global_position)
-		if _attack_audio != null and _hit_stream != null:
-			_attack_audio.stream = _hit_stream
-			_attack_audio.pitch_scale = randf_range(0.85, 1.05)
-			_attack_audio.play()
+		var role: String = str(target_enemy.get("enemy_role"))
+		var kb_strength: float = 1.45 if _equipped_weapon_kind == "shovel" else (1.15 if _equipped_weapon_kind == "machete" else 0.85)
+		target_enemy.call("take_damage", 1, global_position, kb_strength)
+		_weapon_hitstop = 0.055
+		_attack_cam_kick_pitch = deg_to_rad(-3.2 if _equipped_weapon_kind == "shovel" else -2.2)
+		_attack_cam_kick_roll = deg_to_rad((3.0 if randf() > 0.5 else -3.0) * (1.2 if _equipped_weapon_kind == "shovel" else 0.9))
+		_attack_cam_kick_z = 0.075
+		_crosshair_hit_timer = 0.14
+		if _hit_confirm_flash != null:
+			_hit_confirm_flash.color = Color(0.55, 0.03, 0.02, 0.18)
+			var tw_fl: Tween = create_tween()
+			tw_fl.tween_property(_hit_confirm_flash, "color:a", 0.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		if role == "drose":
+			_play_combat_sfx(_hit_drose_stream, 0.90, 1.05, -1.5)
+			_spawn_impact_vfx(hit_pos, hit_normal, "drose")
+		else:
+			if _equipped_weapon_kind == "shovel":
+				_play_combat_sfx(_hit_blunt_stream, 0.88, 1.04, -1.0)
+			else:
+				_play_combat_sfx(_hit_flesh_stream, 0.88, 1.06, -1.2)
+			_spawn_impact_vfx(hit_pos, hit_normal, "blood")
 		GameManager.emit_noise(global_position, 8.5, "combat_hit")
 		if _equipped_weapon_kind == "knife":
 			var target_dead: bool = target_enemy.has_method("is_alive") and not bool(target_enemy.call("is_alive"))
@@ -1199,6 +1396,91 @@ func _apply_melee_hit() -> void:
 				if broke:
 					_refresh_equipped_weapon()
 					GameManager.show_message("El cuchillo se rompió. Consigue el machete en el cuarto secreto.", 4.5)
+	elif not world_hit.is_empty():
+		var wpos: Vector3 = world_hit.get("position", hit_pos) as Vector3
+		var wnorm: Vector3 = world_hit.get("normal", hit_normal) as Vector3
+		_attack_cam_kick_pitch = deg_to_rad(-1.4)
+		_attack_cam_kick_z = 0.04
+		_play_combat_sfx(_hit_wall_stream, 0.88, 1.12, -3.5)
+		_spawn_impact_vfx(wpos, wnorm, "wall")
+
+func _spawn_impact_vfx(pos: Vector3, normal: Vector3, kind: String) -> void:
+	var scene_root: Node = get_tree().current_scene
+	if scene_root == null:
+		return
+	var p: CPUParticles3D = CPUParticles3D.new()
+	p.position = pos + normal * 0.04
+	p.one_shot = true
+	p.explosiveness = 0.92
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	if kind == "blood":
+		p.amount = 22
+		p.lifetime = 0.65
+		var sm: SphereMesh = SphereMesh.new()
+		sm.radius = 0.022
+		sm.height = 0.044
+		sm.radial_segments = 6
+		sm.rings = 3
+		mat.albedo_color = Color(0.42, 0.018, 0.016, 1.0)
+		mat.roughness = 0.25
+		sm.material = mat
+		p.mesh = sm
+		p.direction = (normal + Vector3(0.0, 0.35, 0.0)).normalized()
+		p.spread = 48.0
+		p.gravity = Vector3(0.0, -9.5, 0.0)
+		p.initial_velocity_min = 1.6
+		p.initial_velocity_max = 4.2
+		# Small temporary blood splatter decal on floor beneath hit
+		var decal: MeshInstance3D = MeshInstance3D.new()
+		var qm: QuadMesh = QuadMesh.new()
+		qm.orientation = PlaneMesh.FACE_Y
+		qm.size = Vector2(randf_range(0.42, 0.68), randf_range(0.36, 0.58))
+		decal.mesh = qm
+		decal.material_override = BLOOD_DECAL_MAT
+		decal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		decal.position = Vector3(pos.x, floorf(pos.y / 3.6 + 0.1) * 3.6 + 0.018 if pos.y > -1.0 else -3.38, pos.z)
+		decal.rotation.y = randf() * TAU
+		scene_root.add_child(decal)
+		get_tree().create_timer(18.0).timeout.connect(func() -> void:
+			if is_instance_valid(decal):
+				decal.queue_free()
+		)
+	elif kind == "drose":
+		p.amount = 18
+		p.lifetime = 0.72
+		var dm: SphereMesh = SphereMesh.new()
+		dm.radius = 0.065
+		dm.height = 0.13
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(0.02, 0.01, 0.025, 0.85)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		dm.material = mat
+		p.mesh = dm
+		p.direction = (normal + Vector3(0.0, 0.45, 0.0)).normalized()
+		p.spread = 65.0
+		p.gravity = Vector3(0.0, 0.9, 0.0)
+		p.initial_velocity_min = 0.8
+		p.initial_velocity_max = 2.6
+	else:
+		p.amount = 6
+		p.lifetime = 0.35
+		var bm: BoxMesh = BoxMesh.new()
+		bm.size = Vector3(0.022, 0.022, 0.022)
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(1.0, 0.76, 0.32, 1.0)
+		bm.material = mat
+		p.mesh = bm
+		p.direction = normal
+		p.spread = 52.0
+		p.gravity = Vector3(0.0, -8.5, 0.0)
+		p.initial_velocity_min = 1.4
+		p.initial_velocity_max = 3.2
+	scene_root.add_child(p)
+	p.emitting = true
+	get_tree().create_timer(1.4).timeout.connect(func() -> void:
+		if is_instance_valid(p):
+			p.queue_free()
+	)
 
 # ---------------------------------------------------------------------------
 # Father CCTV mini-monitor (PiP)
